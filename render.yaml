@@ -1,0 +1,82 @@
+# Render Blueprint for CodeWA (Free Tier Optimized - Native Node.js, NO Docker needed)
+# Repo: https://github.com/Shouvikdasprojects/CodeWA
+services:
+  - type: web
+    name: codewa-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: PUPPETEER_SKIP_DOWNLOAD=true npm ci --include=dev && npm --prefix dashboard ci --include=dev && npm run build:all
+    startCommand: NODE_OPTIONS=--max-old-space-size=384 npm run start:prod
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.19.0
+      - key: PORT
+        value: 10000
+      # Keep Neon free-tier DB lean (auto-prune old stored messages)
+      - key: MESSAGE_RETENTION_DAYS
+        value: "14"
+      # Low-RAM Baileys engine (required for Render 512 MB Free Tier)
+      - key: ENGINE_TYPE
+        value: baileys
+      - key: SERVE_DASHBOARD
+        value: "true"
+      - key: AUTO_START_SESSIONS
+        value: "true"
+      # Built-in Anti-Ban Guardrails
+      - key: SEND_PACING_ENABLED
+        value: "true"
+      - key: SIMULATE_TYPING
+        value: "true"
+      - key: SIMULATE_TYPING_MAX_MS
+        value: "5000"
+      # Disable heavy optional services to stay well inside 512 MB RAM
+      - key: REDIS_ENABLED
+        value: "false"
+      - key: QUEUE_ENABLED
+        value: "false"
+      - key: CACHE_ENABLED
+        value: "false"
+      - key: MCP_ENABLED
+        value: "false"
+      # Security (Render generates a strong key automatically)
+      - key: API_MASTER_KEY
+        generateValue: true
+      - key: WEBHOOK_SSRF_PROTECT
+        value: "true"
+      - key: ENABLE_SWAGGER
+        value: "true"
+      # External free PostgreSQL (Neon / Supabase) so data survives free-tier restarts
+      # Set these in the Render Dashboard after creating your free Postgres database:
+      - key: DATABASE_TYPE
+        value: postgres
+      - key: DATABASE_HOST
+        sync: false
+      - key: DATABASE_PORT
+        value: "5432"
+      - key: DATABASE_USERNAME
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: DATABASE_NAME
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: MAIN_DATABASE_TYPE
+        value: postgres
+      - key: MAIN_DATABASE_HOST
+        sync: false
+      - key: MAIN_DATABASE_PORT
+        value: "5432"
+      - key: MAIN_DATABASE_USERNAME
+        sync: false
+      - key: MAIN_DATABASE_PASSWORD
+        sync: false
+      - key: MAIN_DATABASE_NAME
+        sync: false
+      - key: MAIN_DATABASE_SSL
+        value: "true"
