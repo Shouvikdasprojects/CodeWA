@@ -559,6 +559,16 @@ Use it at your own risk; you are responsible for complying with WhatsApp's terms
 
 ---
 
+## 👥 Contributors
+
+Thanks to everyone who contributes to **CodeWA**! Read our [Contributing Guide](./CONTRIBUTING.md), [Code of Conduct](./CODE_OF_CONDUCT.md), and [Security Policy](./SECURITY.md).
+
+<a href="https://github.com/Shouvikdasprojects/CodeWA/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=Shouvikdasprojects/CodeWA" alt="CodeWA Contributors" />
+</a>
+
+---
+
 ## 📄 License
 
 This project is licensed under the **MIT License** – free for personal and commercial use.
