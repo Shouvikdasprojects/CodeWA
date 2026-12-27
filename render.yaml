@@ -6,7 +6,7 @@ services:
     runtime: node
     plan: free
     region: singapore
-    buildCommand: PUPPETEER_SKIP_DOWNLOAD=true npm ci --include=dev && npm --prefix dashboard ci --include=dev && npm run build:all
+    buildCommand: PUPPETEER_SKIP_DOWNLOAD=true npm ci --include=dev && npm --prefix dashboard ci --include=dev && node scripts/patch-baileys-pairing.js && node scripts/patch-baileys-status-ack.js && node scripts/patch-baileys-event-buffer.js && node scripts/patch-baileys-sync-actions.js && node scripts/patch-baileys-own-catalog.js && npm run build:all
     startCommand: NODE_OPTIONS=--max-old-space-size=384 npm run start:prod
     healthCheckPath: /api/health
     autoDeploy: true
