@@ -975,7 +975,7 @@ docker compose down
 # 3. Move to the new version
 #    The repo's compose file BUILDS the API image from source:
 git pull && docker compose up -d --build
-#    Deployments pinned to a published image instead (ghcr.io/rmyndharis/openwa:<version>)
+#    Deployments pinned to a published image instead (ghcr.io/Shouvikdasprojects/CodeWA:<version>)
 #    bump the tag and bring the compose file up to the release (git pull for the repo checkout),
 #    then: docker compose pull openwa-api && docker compose up -d --no-build
 

@@ -19807,8 +19807,8 @@
     "version": "1.0.0",
     "contact": {
       "name": "OpenWA",
-      "url": "https://github.com/rmyndharis/OpenWA",
-      "email": "yudhi@rmyndharis.com"
+      "url": "https://github.com/Shouvikdasprojects/CodeWA",
+      "email": "yudhi@Shouvikdasprojects.com"
     }
   },
   "tags": [
@@ -24681,7 +24681,7 @@
             "type": "string",
             "nullable": true,
             "description": "Release notes page for `latest`.",
-            "example": "https://github.com/rmyndharis/OpenWA/releases/tag/v0.23.6"
+            "example": "https://github.com/Shouvikdasprojects/CodeWA/releases/tag/v0.23.6"
           }
         },
         "required": [

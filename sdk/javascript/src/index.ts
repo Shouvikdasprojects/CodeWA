@@ -5,7 +5,7 @@
  *
  * @example
  * ```typescript
- * import { OpenWAClient, OpenWAApiError } from '@rmyndharis/openwa';
+ * import { OpenWAClient, OpenWAApiError } from '@Shouvikdasprojects/CodeWA';
  *
  * const client = new OpenWAClient({
  *   baseUrl: 'http://localhost:2785',

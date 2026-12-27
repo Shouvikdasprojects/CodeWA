@@ -617,7 +617,7 @@ The shipped `better-sqlite3` Linux x64/arm64 glibc prebuild requires glibc 2.34+
 
 ```bash
 # 1. Clone repository
-git clone https://github.com/rmyndharis/OpenWA.git
+git clone https://github.com/Shouvikdasprojects/CodeWA.git
 cd OpenWA
 
 # 2. Install the locked dependencies (also installs dashboard dependencies)

@@ -2068,9 +2068,9 @@ function extractGoOperationBindings(rootDir) {
 }
 
 function extractJavaOperationBindings(rootDir) {
-  const resDir = `${rootDir}sdk/java/src/main/java/com/rmyndharis/openwa/resources`;
+  const resDir = `${rootDir}sdk/java/src/main/java/com/Shouvikdasprojects/CodeWA/resources`;
   const files = [
-    `${rootDir}sdk/java/src/main/java/com/rmyndharis/openwa/OpenWAClient.java`,
+    `${rootDir}sdk/java/src/main/java/com/Shouvikdasprojects/CodeWA/OpenWAClient.java`,
     ...readdirSync(resDir)
       .filter(f => f.endsWith('.java'))
       .sort()
@@ -2342,9 +2342,9 @@ if (isDirectRun) {
       .filter(f => f.endsWith('.go') && !f.endsWith('_test.go'))
       .map(f => readFileSync(`${REPO_ROOT}sdk/go/${f}`, 'utf8'));
   const javaSources = () =>
-    readdirSync(`${REPO_ROOT}sdk/java/src/main/java/com/rmyndharis/openwa/model`)
+    readdirSync(`${REPO_ROOT}sdk/java/src/main/java/com/Shouvikdasprojects/CodeWA/model`)
       .filter(f => f.endsWith('.java'))
-      .map(f => readFileSync(`${REPO_ROOT}sdk/java/src/main/java/com/rmyndharis/openwa/model/${f}`, 'utf8'));
+      .map(f => readFileSync(`${REPO_ROOT}sdk/java/src/main/java/com/Shouvikdasprojects/CodeWA/model/${f}`, 'utf8'));
 
   const CLIENTS = [
     ...Object.entries(MAPPINGS).map(([file, mapping]) => ({

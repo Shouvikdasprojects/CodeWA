@@ -1,6 +1,6 @@
 # openwa
 
-Helm chart for [OpenWA](https://github.com/rmyndharis/OpenWA) — WhatsApp API.
+Helm chart for [OpenWA](https://github.com/Shouvikdasprojects/CodeWA) — WhatsApp API.
 
 > **Single-replica default, opt-in multi-replica HA.** Single-node installs default to
 > `replicaCount: 1` with SQLite. To run `replicaCount > 1`, configure shared PostgreSQL for

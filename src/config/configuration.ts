@@ -415,7 +415,7 @@ export default () => ({
     // Fetched through the SSRF guard — add its host to SSRF_ALLOWED_HOSTS if it is not publicly resolvable.
     catalogUrl:
       process.env.PLUGIN_CATALOG_URL?.trim() ||
-      'https://raw.githubusercontent.com/rmyndharis/OpenWA-plugins/main/plugins.json',
+      'https://raw.githubusercontent.com/Shouvikdasprojects/CodeWA-plugins/main/plugins.json',
     // Cap on a plugin .zip downloaded by install-from-URL (matches the 5 MB upload limit). Fail-safe:
     // a non-decimal, non-positive, or unsafe-integer value falls back to the default rather than
     // silently disabling the cap (a downstream `??` would not catch NaN).

@@ -6,7 +6,7 @@
  * resources as properties:
  *
  * ```typescript
- * import { OpenWAClient } from '@rmyndharis/openwa';
+ * import { OpenWAClient } from '@Shouvikdasprojects/CodeWA';
  *
  * const client = new OpenWAClient({
  *   baseUrl: 'http://localhost:2785',

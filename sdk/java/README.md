@@ -2,7 +2,7 @@
 
 This document describes SDK 0.21.0. The `quietHours` key of a session's config and `reason()` on API errors require OpenWA 0.41.3 or later. The `Idempotency-Key` header on status posts (`status.sendText`, `status.sendImage`, `status.sendVideo`, `status.sendVoice`) and group creation (`groups.create`) requires OpenWA 0.40.0 or later. The optional `relink` overload on `sessions.start` requires OpenWA 0.39.0 or later. The `chat.update` webhook event name requires OpenWA 0.37.0 or later. `messages.sendAlbum` requires OpenWA 0.34.0 or later. The `deniedPermissions` component of the `auth()` response requires OpenWA 0.33.0 or later. The idempotency key overload on `messages.clickButton` requires OpenWA 0.32.0 or later, and `SessionStatsOverview.memoryUsage()` is nullable starting in OpenWA 0.32.0. The `phone` component of `ChatSummary` requires OpenWA 0.31.0 or later. The `linkPreview` key of a session's config requires OpenWA 0.30.3 or later. `messages.receipts` requires OpenWA 0.28.0 or later. `contacts.lid` requires OpenWA 0.27.1 or later. `groups.setMemberLabel`, the `match` field of `SearchQuery`, and the `thumbnailUrl` and `thumbnailBase64` components of `CustomLinkPreview` require OpenWA 0.27.0 or later. Send idempotency, webhook failure redrive, message-window filters, poll choices, last-message types, and the `event.response` webhook event name require OpenWA 0.25.0 or later. The `message.receipt` and `poll.vote` webhook event names require OpenWA 0.26.0 or later.
 
-Official Java client for [OpenWA](https://github.com/rmyndharis/OpenWA), the
+Official Java client for [OpenWA](https://github.com/Shouvikdasprojects/CodeWA), the
 open-source WhatsApp API Gateway. OpenWA is an independent project, not
 affiliated with or endorsed by WhatsApp or Meta.
 
@@ -17,7 +17,7 @@ Java 17+, one runtime dependency ([Gson](https://github.com/google/gson)).
 
 ```xml
 <dependency>
-  <groupId>com.rmyndharis</groupId>
+  <groupId>com.Shouvikdasprojects</groupId>
   <artifactId>openwa</artifactId>
   <version>0.21.0</version>
 </dependency>
@@ -26,17 +26,17 @@ Java 17+, one runtime dependency ([Gson](https://github.com/google/gson)).
 **Gradle**
 
 ```groovy
-implementation 'com.rmyndharis:openwa:0.21.0'
+implementation 'com.Shouvikdasprojects:openwa:0.21.0'
 ```
 
 ## Quickstart
 
 ```java
-import com.rmyndharis.openwa.OpenWAClient;
-import com.rmyndharis.openwa.model.CreateSessionRequest;
-import com.rmyndharis.openwa.model.MessageResponse;
-import com.rmyndharis.openwa.model.SendTextRequest;
-import com.rmyndharis.openwa.model.SessionResponse;
+import com.Shouvikdasprojects.openwa.OpenWAClient;
+import com.Shouvikdasprojects.openwa.model.CreateSessionRequest;
+import com.Shouvikdasprojects.openwa.model.MessageResponse;
+import com.Shouvikdasprojects.openwa.model.SendTextRequest;
+import com.Shouvikdasprojects.openwa.model.SessionResponse;
 
 OpenWAClient client = new OpenWAClient("http://localhost:2785", "owa_k1_…");
 
@@ -60,7 +60,7 @@ For full control over configuration (timeout, default headers, a custom
 transport), build a `ClientConfig`:
 
 ```java
-import com.rmyndharis.openwa.ClientConfig;
+import com.Shouvikdasprojects.openwa.ClientConfig;
 import java.time.Duration;
 
 OpenWAClient client = new OpenWAClient(ClientConfig.builder()
@@ -108,8 +108,8 @@ Errors are a typed, unchecked hierarchy — branch with `instanceof` or on
 `.status()`:
 
 ```java
-import com.rmyndharis.openwa.errors.OpenWAConflictError;
-import com.rmyndharis.openwa.errors.OpenWANotFoundError;
+import com.Shouvikdasprojects.openwa.errors.OpenWAConflictError;
+import com.Shouvikdasprojects.openwa.errors.OpenWANotFoundError;
 
 try {
     client.messages.sendText(sessionId, body);
@@ -146,12 +146,12 @@ the raw request body, exactly as received (a `byte[]`, or a `String` read as
 UTF-8), and parse the JSON only after the check passes: a re-serialized body can
 differ byte for byte and will not verify. The helper returns `false` (never
 throws) for a missing, malformed or non-matching signature.
-`com.rmyndharis.openwa.model.WebhookDelivery` types the parsed body.
+`com.Shouvikdasprojects.openwa.model.WebhookDelivery` types the parsed body.
 
 ```java
 import com.google.gson.Gson;
-import com.rmyndharis.openwa.WebhookSignature;
-import com.rmyndharis.openwa.model.WebhookDelivery;
+import com.Shouvikdasprojects.openwa.WebhookSignature;
+import com.Shouvikdasprojects.openwa.model.WebhookDelivery;
 import java.nio.charset.StandardCharsets;
 
 // In a servlet's doPost(request, response):
@@ -222,7 +222,7 @@ Sonatype Central Publishing plugin — a plain `mvn verify` never runs any of it
 One-time setup (repository secrets):
 
 - `MAVEN_CENTRAL_USERNAME` / `MAVEN_CENTRAL_PASSWORD` — the two halves of a
-  Sonatype Central Portal user token for the verified `com.rmyndharis`
+  Sonatype Central Portal user token for the verified `com.Shouvikdasprojects`
   namespace.
 - `GPG_PRIVATE_KEY` — ASCII-armored signing key.
 - `GPG_PASSPHRASE` — passphrase for that key.

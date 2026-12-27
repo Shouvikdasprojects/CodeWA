@@ -305,7 +305,7 @@ fix, and nothing on the client side changes the outcome: switching engine, using
 of a QR, or presenting a different client identity (`BAILEYS_BROWSER_NAME` or otherwise) all end at the
 same gate. Re-registering the number as a different account type has also been tried by the community
 and did not hold; the block returned on its own within days. Background in
-[#560](https://github.com/rmyndharis/OpenWA/issues/560), upstream work in
+[#560](https://github.com/Shouvikdasprojects/CodeWA/issues/560), upstream work in
 [WhiskeySockets/Baileys#2672](https://github.com/WhiskeySockets/Baileys/issues/2672); the only durable
 change will come from the engine libraries implementing the step.
 
@@ -1629,7 +1629,7 @@ Traefik forwards WebSocket upgrades automatically, so OpenWA's single-port Socke
 ```yaml
 services:
   openwa:
-    image: ghcr.io/rmyndharis/openwa:latest
+    image: ghcr.io/Shouvikdasprojects/CodeWA:latest
     expose:
       - '2785' # internal only — drop any public `ports:` mapping when Traefik is on this network
     networks: [proxy]
@@ -1865,8 +1865,8 @@ When creating GitHub issue, include:
 
 ### Community Resources
 
-- **GitHub Issues**: [github.com/rmyndharis/OpenWA/issues](https://github.com/rmyndharis/OpenWA/issues)
-- **Discussions**: [github.com/rmyndharis/OpenWA/discussions](https://github.com/rmyndharis/OpenWA/discussions)
+- **GitHub Issues**: [github.com/Shouvikdasprojects/CodeWA/issues](https://github.com/Shouvikdasprojects/CodeWA/issues)
+- **Discussions**: [github.com/Shouvikdasprojects/CodeWA/discussions](https://github.com/Shouvikdasprojects/CodeWA/discussions)
 
 ---
 

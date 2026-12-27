@@ -271,7 +271,7 @@ export class InfraUpdateCheckResponseDto {
     type: String,
     nullable: true,
     description: 'Release notes page for `latest`.',
-    example: 'https://github.com/rmyndharis/OpenWA/releases/tag/v0.23.6',
+    example: 'https://github.com/Shouvikdasprojects/CodeWA/releases/tag/v0.23.6',
   })
   releaseUrl!: string | null;
 }

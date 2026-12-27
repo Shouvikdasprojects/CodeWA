@@ -2,7 +2,7 @@
 
 This document describes SDK 0.21.0. The `quietHours` key of a session's config and the `reason` of an API error (`Reason` in Go, `getReason()` in PHP) require OpenWA 0.41.3 or later. The `Idempotency-Key` header on status posts and group creation requires OpenWA 0.40.0 or later. The optional `relink` parameter on `sessions.start` (`Sessions.Start` in Go) requires OpenWA 0.39.0 or later. The `chat.update` webhook event name requires OpenWA 0.37.0 or later. `messages.sendAlbum` (`send_album` in Python, `Messages.SendAlbum` in Go) requires OpenWA 0.34.0 or later. The `deniedPermissions` field of the `auth()` response (`DeniedPermissions` from `Auth.Validate` in Go) requires OpenWA 0.33.0 or later. The idempotency key on `messages.clickButton` (`click_button` in Python, `Messages.ClickButton` in Go) requires OpenWA 0.32.0 or later, and `SessionStatsOverview.memoryUsage` (`MemoryUsage` in Go) is optional and omitted for non-admin or session-scoped keys starting in OpenWA 0.32.0. The `phone` field of a chat summary requires OpenWA 0.31.0 or later. The `linkPreview` key of a session's config requires OpenWA 0.30.3 or later. `messages.receipts` (`Messages.Receipts` in Go) requires OpenWA 0.28.0 or later. `contacts.lid` (`Contacts.Lid` in Go) requires OpenWA 0.27.1 or later. `setMemberLabel` (`set_member_label` in Python, `SetMemberLabel` in Go), the search `match` option, and the `thumbnailUrl` and `thumbnailBase64` fields of `customLinkPreview` require OpenWA 0.27.0 or later. Send idempotency, webhook failure redrive, message-window filters, poll choices, last-message types, and the `event.response` webhook event name require OpenWA 0.25.0 or later. The `message.receipt` and `poll.vote` webhook event names require OpenWA 0.26.0 or later.
 
-Official client libraries for [OpenWA](https://github.com/rmyndharis/OpenWA), the
+Official client libraries for [OpenWA](https://github.com/Shouvikdasprojects/CodeWA), the
 open-source WhatsApp API Gateway. OpenWA is an independent project, not
 affiliated with or endorsed by WhatsApp or Meta.
 
@@ -16,11 +16,11 @@ domain models remain stable on top.
 
 | Language                | Package                                      | Notes                                                       |
 | ----------------------- | -------------------------------------------- | ----------------------------------------------------------- |
-| JavaScript / TypeScript | [`@rmyndharis/openwa`](javascript/)          | dual ESM/CJS, bundled types                                 |
-| Python                  | [`rmyndharis-openwa`](python/)               | sync (httpx), PEP 561 typed                                 |
-| PHP                     | [`rmyndharis/openwa`](php/)                  | sync (Guzzle, PHP 8.1+)                                     |
-| Java                    | [`com.rmyndharis:openwa`](java/)             | sync (java.net.http + Gson, Java 17)                        |
-| Go                      | [`github.com/rmyndharis/OpenWA/sdk/go`](go/) | stdlib-only, context-first, injectable transport (Go 1.22+) |
+| JavaScript / TypeScript | [`@Shouvikdasprojects/CodeWA`](javascript/)          | dual ESM/CJS, bundled types                                 |
+| Python                  | [`Shouvikdasprojects-openwa`](python/)               | sync (httpx), PEP 561 typed                                 |
+| PHP                     | [`Shouvikdasprojects/CodeWA`](php/)                  | sync (Guzzle, PHP 8.1+)                                     |
+| Java                    | [`com.Shouvikdasprojects:openwa`](java/)             | sync (java.net.http + Gson, Java 17)                        |
+| Go                      | [`github.com/Shouvikdasprojects/CodeWA/sdk/go`](go/) | stdlib-only, context-first, injectable transport (Go 1.22+) |
 
 ## Coverage
 
@@ -76,11 +76,11 @@ second `create` with the same name answers `409`); afterwards, find its id with
 ## JavaScript / TypeScript
 
 ```bash
-npm install @rmyndharis/openwa
+npm install @Shouvikdasprojects/CodeWA
 ```
 
 ```typescript
-import { OpenWAClient } from '@rmyndharis/openwa';
+import { OpenWAClient } from '@Shouvikdasprojects/CodeWA';
 
 const client = new OpenWAClient({
   baseUrl: 'http://localhost:2785',
@@ -101,7 +101,7 @@ console.log(result.messageId);
 Errors are typed — branch with `instanceof`:
 
 ```typescript
-import { OpenWANotFoundError, OpenWAConflictError } from '@rmyndharis/openwa';
+import { OpenWANotFoundError, OpenWAConflictError } from '@Shouvikdasprojects/CodeWA';
 try {
   await client.messages.sendText(/* … */);
 } catch (e) {
@@ -117,7 +117,7 @@ try {
 ## Python
 
 ```bash
-pip install rmyndharis-openwa
+pip install Shouvikdasprojects-openwa
 ```
 
 ```python
@@ -145,7 +145,7 @@ monkey-patching required.
 ## PHP
 
 ```bash
-composer require rmyndharis/openwa
+composer require Shouvikdasprojects/CodeWA
 ```
 
 ```php
@@ -175,18 +175,18 @@ handler is a `MockHandler` — no global state, no network.
 
 ```xml
 <dependency>
-  <groupId>com.rmyndharis</groupId>
+  <groupId>com.Shouvikdasprojects</groupId>
   <artifactId>openwa</artifactId>
   <version>0.21.0</version>
 </dependency>
 ```
 
 ```java
-import com.rmyndharis.openwa.OpenWAClient;
-import com.rmyndharis.openwa.model.CreateSessionRequest;
-import com.rmyndharis.openwa.model.MessageResponse;
-import com.rmyndharis.openwa.model.SendTextRequest;
-import com.rmyndharis.openwa.model.SessionResponse;
+import com.Shouvikdasprojects.openwa.OpenWAClient;
+import com.Shouvikdasprojects.openwa.model.CreateSessionRequest;
+import com.Shouvikdasprojects.openwa.model.MessageResponse;
+import com.Shouvikdasprojects.openwa.model.SendTextRequest;
+import com.Shouvikdasprojects.openwa.model.SessionResponse;
 
 OpenWAClient client = new OpenWAClient("http://localhost:2785", "owa_k1_…");
 
@@ -210,7 +210,7 @@ custom `HttpTransport` that records the request — no network. See
 ## Go
 
 ```bash
-go get github.com/rmyndharis/OpenWA/sdk/go
+go get github.com/Shouvikdasprojects/CodeWA/sdk/go
 ```
 
 ```go
@@ -219,7 +219,7 @@ import (
     "fmt"
     "log"
 
-    openwa "github.com/rmyndharis/OpenWA/sdk/go"
+    openwa "github.com/Shouvikdasprojects/CodeWA/sdk/go"
 )
 
 client, err := openwa.New("http://localhost:2785", "owa_k1_…")

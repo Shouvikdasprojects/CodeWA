@@ -737,7 +737,7 @@ export function renderJavaSchemas(openapi, schemaNames) {
     recordLines.push('    ) {}');
   }
 
-  const lines = [`// ${GENERATED_BANNER}`, `// ${SOURCE_BANNER}`, 'package com.rmyndharis.openwa.schema;'];
+  const lines = [`// ${GENERATED_BANNER}`, `// ${SOURCE_BANNER}`, 'package com.Shouvikdasprojects.openwa.schema;'];
   if (imports.size > 0) {
     lines.push('');
     for (const imp of [...imports].sort()) {
@@ -978,7 +978,7 @@ export function computeOutputs(rootDir = REPO_ROOT) {
   let goWebhook = read('sdk/go/types_webhook.go');
   goWebhook = replaceGeneratedBlock(goWebhook, 'WebhookEvent', renderGoWebhookEventBlock(vocabs.WebhookEvent));
 
-  const javaWebhookPath = 'sdk/java/src/main/java/com/rmyndharis/openwa/model/WebhookEvent.java';
+  const javaWebhookPath = 'sdk/java/src/main/java/com/Shouvikdasprojects/CodeWA/model/WebhookEvent.java';
   let javaWebhook = read(javaWebhookPath);
   javaWebhook = replaceGeneratedBlock(
     javaWebhook,
@@ -1004,7 +1004,7 @@ export function computeOutputs(rootDir = REPO_ROOT) {
         content: renderGoSchemas(openapi, schemaNames),
       },
       {
-        path: 'sdk/java/src/main/java/com/rmyndharis/openwa/schema/OpenApiSchemas.java',
+        path: 'sdk/java/src/main/java/com/Shouvikdasprojects/CodeWA/schema/OpenApiSchemas.java',
         content: renderJavaSchemas(openapi, schemaNames),
       },
       {

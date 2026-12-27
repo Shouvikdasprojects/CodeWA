@@ -543,7 +543,7 @@ version: '3.8'
 
 services:
   openwa:
-    image: ghcr.io/rmyndharis/openwa:latest
+    image: ghcr.io/Shouvikdasprojects/CodeWA:latest
     # Teardown takes up to 80 s with every datastore on; raise this by the amount SHUTDOWN_DELAY_MS or
     # WEBHOOK_SHUTDOWN_DRAIN_MS exceeds its default, or the 10 s default kills the task mid-teardown.
     stop_grace_period: 90s
@@ -745,7 +745,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: openwa
-          image: ghcr.io/rmyndharis/openwa:latest
+          image: ghcr.io/Shouvikdasprojects/CodeWA:latest
           ports:
             - containerPort: 2785
               name: http

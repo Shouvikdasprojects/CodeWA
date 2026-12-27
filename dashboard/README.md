@@ -103,4 +103,4 @@ does not keep that cookie across sites, and list its origin explicitly in the AP
 
 ## 📄 License
 
-MIT License - Part of the [OpenWA](https://github.com/rmyndharis/OpenWA) project.
+MIT License - Part of the [OpenWA](https://github.com/Shouvikdasprojects/CodeWA) project.

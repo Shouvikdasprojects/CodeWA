@@ -4,8 +4,8 @@
 
 OpenWA provides official n8n community nodes for integrating WhatsApp automation into n8n workflows. This enables users to build powerful automations combining WhatsApp messaging with hundreds of other services available in n8n.
 
-**Repository:** https://github.com/rmyndharis/OpenWA-n8n
-**npm Package:** `@rmyndharis/n8n-nodes-openwa`
+**Repository:** https://github.com/Shouvikdasprojects/CodeWA-n8n
+**npm Package:** `@Shouvikdasprojects/n8n-nodes-openwa`
 
 ## Architecture
 
@@ -28,7 +28,7 @@ OpenWA provides official n8n community nodes for integrating WhatsApp automation
 
 1. Go to **Settings > Community Nodes**
 2. Select **Install**
-3. Enter `@rmyndharis/n8n-nodes-openwa`
+3. Enter `@Shouvikdasprojects/n8n-nodes-openwa`
 4. Agree to the risks and install
 5. Restart n8n
 
@@ -36,7 +36,7 @@ OpenWA provides official n8n community nodes for integrating WhatsApp automation
 
 ```bash
 cd ~/.n8n/nodes
-npm install @rmyndharis/n8n-nodes-openwa
+npm install @Shouvikdasprojects/n8n-nodes-openwa
 ```
 
 ## Nodes
@@ -316,7 +316,7 @@ Always use the correct format for chat IDs:
 ### Building from Source
 
 ```bash
-git clone https://github.com/rmyndharis/OpenWA-n8n.git
+git clone https://github.com/Shouvikdasprojects/CodeWA-n8n.git
 cd OpenWA-n8n
 npm install
 npm run build

@@ -17,7 +17,7 @@ replicaCount: 1
 clusterDomain: cluster.local
 
 image:
-  repository: ghcr.io/rmyndharis/openwa
+  repository: ghcr.io/Shouvikdasprojects/CodeWA
   # Defaults to the chart's appVersion when empty.
   tag: ""
   pullPolicy: IfNotPresent

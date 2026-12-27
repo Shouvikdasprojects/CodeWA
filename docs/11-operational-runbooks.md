@@ -741,10 +741,10 @@ curl -X POST http://localhost:2785/api/sessions/{sessionId}/messages/send-text \
 ```
 
 > If you deploy the published image instead of building from source — your own compose file with
-> `image: ghcr.io/rmyndharis/openwa:<tag>` — keep step 5 (or copy the release's `docker-compose.yml`
+> `image: ghcr.io/Shouvikdasprojects/CodeWA:<tag>` — keep step 5 (or copy the release's `docker-compose.yml`
 > changes into your own compose file) and replace step 6 with editing that tag, running
 > `docker compose pull openwa-api`, and confirming the image landed with
-> `docker image inspect ghcr.io/rmyndharis/openwa:<tag>`. `docker compose run` in step 7 has no
+> `docker image inspect ghcr.io/Shouvikdasprojects/CodeWA:<tag>`. `docker compose run` in step 7 has no
 > `--no-build`, so when the service keeps a `build:` section a failed pull would otherwise build from
 > source under the published name. Run step 8 as `docker compose up -d --no-build`.
 
@@ -1276,7 +1276,7 @@ curl -s -X POST -H "X-API-Key: <an-existing-key>" http://localhost:2785/api/auth
 >     seccompProfile: { type: RuntimeDefault }
 >   containers:
 >     - name: restore
->       image: ghcr.io/rmyndharis/openwa:<version>
+>       image: ghcr.io/Shouvikdasprojects/CodeWA:<version>
 >       command: ['sleep', 'infinity']
 >       securityContext:
 >         allowPrivilegeEscalation: false
@@ -1400,7 +1400,7 @@ spec:
     seccompProfile: { type: RuntimeDefault }
   containers:
     - name: migrate
-      image: ghcr.io/rmyndharis/openwa:<version>
+      image: ghcr.io/Shouvikdasprojects/CodeWA:<version>
       command: ['sleep', 'infinity']
       securityContext:
         allowPrivilegeEscalation: false

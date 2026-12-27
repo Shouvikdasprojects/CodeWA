@@ -61,7 +61,7 @@ git clone https://github.com/YOUR_USERNAME/openwa.git
 cd openwa
 
 # 3. Add upstream remote
-git remote add upstream https://github.com/rmyndharis/OpenWA.git
+git remote add upstream https://github.com/Shouvikdasprojects/CodeWA.git
 
 # 4. Install the locked dependencies (also installs dashboard dependencies)
 npm ci
@@ -424,8 +424,8 @@ pull requests.
 Report privately through either channel:
 
 1. **GitHub Security Advisories** (preferred) — open a private report at
-   <https://github.com/rmyndharis/OpenWA/security/advisories/new>
-2. **Email** — yudhi@rmyndharis.com
+   <https://github.com/Shouvikdasprojects/CodeWA/security/advisories/new>
+2. **Email** — yudhi@Shouvikdasprojects.com
 
 Include, where possible:
 

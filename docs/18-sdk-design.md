@@ -8,13 +8,13 @@ OpenWA ships five official, hand-written client libraries for the REST API. They
 
 | Language                | Package                                                                                | Install                              | Notes                                                                            |
 | ----------------------- | -------------------------------------------------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------- |
-| JavaScript / TypeScript | [`@rmyndharis/openwa`](https://www.npmjs.com/package/@rmyndharis/openwa)               | `npm install @rmyndharis/openwa`     | Dual ESM + CJS, bundled `.d.ts` types, Node 18+                                  |
-| Python                  | [`rmyndharis-openwa`](https://pypi.org/project/rmyndharis-openwa/)                     | `pip install rmyndharis-openwa`      | Synchronous (httpx), PEP 561 typed, Python 3.9+                                  |
-| PHP                     | [`rmyndharis/openwa`](https://packagist.org/packages/rmyndharis/openwa)                | `composer require rmyndharis/openwa` | Synchronous (Guzzle 7.9+ or 8), PSR-4, PHP 8.1+                                  |
-| Java                    | [`com.rmyndharis:openwa`](https://central.sonatype.com/artifact/com.rmyndharis/openwa) | Maven Central                        | Sync, `java.net.http`. See [`sdk/java/README.md`](../sdk/java/README.md).        |
-| Go                      | [`github.com/rmyndharis/OpenWA/sdk/go`](../sdk/go)                                     | `go get`                             | Stdlib-only, no third-party deps. See [`sdk/go/README.md`](../sdk/go/README.md). |
+| JavaScript / TypeScript | [`@Shouvikdasprojects/CodeWA`](https://www.npmjs.com/package/@Shouvikdasprojects/CodeWA)               | `npm install @Shouvikdasprojects/CodeWA`     | Dual ESM + CJS, bundled `.d.ts` types, Node 18+                                  |
+| Python                  | [`Shouvikdasprojects-openwa`](https://pypi.org/project/Shouvikdasprojects-openwa/)                     | `pip install Shouvikdasprojects-openwa`      | Synchronous (httpx), PEP 561 typed, Python 3.9+                                  |
+| PHP                     | [`Shouvikdasprojects/CodeWA`](https://packagist.org/packages/Shouvikdasprojects/CodeWA)                | `composer require Shouvikdasprojects/CodeWA` | Synchronous (Guzzle 7.9+ or 8), PSR-4, PHP 8.1+                                  |
+| Java                    | [`com.Shouvikdasprojects:openwa`](https://central.sonatype.com/artifact/com.Shouvikdasprojects/CodeWA) | Maven Central                        | Sync, `java.net.http`. See [`sdk/java/README.md`](../sdk/java/README.md).        |
+| Go                      | [`github.com/Shouvikdasprojects/CodeWA/sdk/go`](../sdk/go)                                     | `go get`                             | Stdlib-only, no third-party deps. See [`sdk/go/README.md`](../sdk/go/README.md). |
 
-> The import names differ from the dist names where the ecosystem requires it. Python installs `rmyndharis-openwa` but imports `openwa`; the client class is `OpenWAClient` in JS, Python and Java (package `com.rmyndharis.openwa`), `OpenWA\Client` in PHP, and `openwa.Client` in Go (module path `github.com/rmyndharis/OpenWA/sdk/go`, package `openwa`).
+> The import names differ from the dist names where the ecosystem requires it. Python installs `Shouvikdasprojects-openwa` but imports `openwa`; the client class is `OpenWAClient` in JS, Python and Java (package `com.Shouvikdasprojects.openwa`), `OpenWA\Client` in PHP, and `openwa.Client` in Go (module path `github.com/Shouvikdasprojects/CodeWA/sdk/go`, package `openwa`).
 
 ### Design Principles
 
@@ -54,18 +54,18 @@ The fourteen single-recipient send methods (text, image, album, video, audio, do
 
 ## 18.2 TypeScript / JavaScript SDK
 
-The official JavaScript/TypeScript SDK is published as **`@rmyndharis/openwa`**. It is a pure promise-based HTTP client: a single `OpenWAClient` exposes every API resource as a typed property. There is no event model — the SDK does not open WebSockets, emit events, or expose `client.on(...)`. To receive inbound messages and acks, configure a webhook (see the `webhooks` resource) and host your own HTTP receiver, checking each delivery with `await verifyWebhookSignature(rawBody, signature, secret)` and typing its parsed body as `WebhookDelivery`.
+The official JavaScript/TypeScript SDK is published as **`@Shouvikdasprojects/CodeWA`**. It is a pure promise-based HTTP client: a single `OpenWAClient` exposes every API resource as a typed property. There is no event model — the SDK does not open WebSockets, emit events, or expose `client.on(...)`. To receive inbound messages and acks, configure a webhook (see the `webhooks` resource) and host your own HTTP receiver, checking each delivery with `await verifyWebhookSignature(rawBody, signature, secret)` and typing its parsed body as `WebhookDelivery`.
 
 The package ships **dual CJS + ESM** with bundled `.d.ts` types, so it is consumable from both `require()` and `import`.
 
 ### Installation
 
 ```bash
-npm install @rmyndharis/openwa
+npm install @Shouvikdasprojects/CodeWA
 # or
-yarn add @rmyndharis/openwa
+yarn add @Shouvikdasprojects/CodeWA
 # or
-pnpm add @rmyndharis/openwa
+pnpm add @Shouvikdasprojects/CodeWA
 ```
 
 > **Node 18+ required.** The transport uses the global `fetch` (and `AbortController`), both built into Node 18 and later. To run on an older runtime, pass your own `fetch` implementation via the client constructor (see [Client Configuration](#client-configuration)).
@@ -73,7 +73,7 @@ pnpm add @rmyndharis/openwa
 ### Quick Start
 
 ```typescript
-import { OpenWAClient } from '@rmyndharis/openwa';
+import { OpenWAClient } from '@Shouvikdasprojects/CodeWA';
 
 const client = new OpenWAClient({
   baseUrl: 'http://localhost:2785',
@@ -106,7 +106,7 @@ main();
 CommonJS consumers use the same API via `require`:
 
 ```javascript
-const { OpenWAClient } = require('@rmyndharis/openwa');
+const { OpenWAClient } = require('@Shouvikdasprojects/CodeWA');
 ```
 
 ### Client Configuration
@@ -390,7 +390,7 @@ import {
   OpenWARateLimitError,
   OpenWATimeoutError,
   OpenWAApiError,
-} from '@rmyndharis/openwa';
+} from '@Shouvikdasprojects/CodeWA';
 
 try {
   await client.messages.sendText(sessionId, {
@@ -434,14 +434,14 @@ The Python SDK is a **synchronous** client built on [`httpx`](https://www.python
 The PyPI distribution name and the import package differ:
 
 ```bash
-pip install rmyndharis-openwa
+pip install Shouvikdasprojects-openwa
 ```
 
 ```python
 from openwa import OpenWAClient
 ```
 
-- **Distribution (PyPI):** `rmyndharis-openwa`
+- **Distribution (PyPI):** `Shouvikdasprojects-openwa`
 - **Import package:** `openwa`
 - **Client class:** `OpenWAClient`
 - **Python:** `>=3.9` (per `pyproject.toml`)
@@ -812,7 +812,7 @@ The PHP SDK is a hand-written, synchronous client built on Guzzle 7.9+ or 8. It 
 ### Installation
 
 ```bash
-composer require rmyndharis/openwa
+composer require Shouvikdasprojects/CodeWA
 ```
 
 Requirements:
@@ -1162,7 +1162,7 @@ try {
 - **No automatic retries.** A failed request throws immediately; wrap calls in your own backoff if you need retries (notably for `429`). The injectable `httpClient` is the extension point for retry/observability middleware.
 - **Empty/204 response handling depends on the method.** The HTTP executor and raw `request()` return `null` for a `204` or empty body. Methods with `?? []`, such as `contacts->list` and `messages->pin`, coalesce this to `[]`; `messages->list` returns `{ messages: [], total: 0 }` and `catalog->products` returns `{ products: [], pagination: [] }`. The nullable `catalog->info`, `catalog->product` and `chats->getPresence` methods return `null`, and `void` methods return nothing. Other JSON methods with a non-nullable `array` return type, including single-item gets and sends, require a response body: an empty response raises `TypeError`. The gateway supplies a body for those routes.
 - **Testing without the network.** Inject a Guzzle client built on a `GuzzleHttp\Handler\MockHandler` via the `httpClient` config key — no global state, no live calls. The shipped test suite asserts on the exact path, method, and body.
-- **PSR-4 autoloading.** Everything lives under the `OpenWA\` namespace mapped to `src/`; `composer require rmyndharis/openwa` wires up the autoloader.
+- **PSR-4 autoloading.** Everything lives under the `OpenWA\` namespace mapped to `src/`; `composer require Shouvikdasprojects/CodeWA` wires up the autoloader.
 
 ## 18.5 n8n Community Node
 
@@ -1181,11 +1181,11 @@ The five SDKs are versioned **independently of the gateway** and of each other, 
 
 | SDK                   | Registry             | Package                               |
 | --------------------- | -------------------- | ------------------------------------- |
-| JavaScript/TypeScript | npm                  | `@rmyndharis/openwa`                  |
-| Python                | PyPI                 | `rmyndharis-openwa`                   |
-| PHP                   | Packagist            | `rmyndharis/openwa`                   |
-| Java                  | Maven Central        | `com.rmyndharis:openwa`               |
-| Go                    | (none — module path) | `github.com/rmyndharis/OpenWA/sdk/go` |
+| JavaScript/TypeScript | npm                  | `@Shouvikdasprojects/CodeWA`                  |
+| Python                | PyPI                 | `Shouvikdasprojects-openwa`                   |
+| PHP                   | Packagist            | `Shouvikdasprojects/CodeWA`                   |
+| Java                  | Maven Central        | `com.Shouvikdasprojects:openwa`               |
+| Go                    | (none — module path) | `github.com/Shouvikdasprojects/CodeWA/sdk/go` |
 
 ### Contract-drift protection
 

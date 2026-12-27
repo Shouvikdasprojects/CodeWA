@@ -1,15 +1,15 @@
-# rmyndharis/openwa
+# Shouvikdasprojects/CodeWA
 
 This document describes SDK 0.21.0. The `quietHours` key of a session's config and `getReason()` on API exceptions require OpenWA 0.41.3 or later. The `Idempotency-Key` header on status posts (`status->sendText`, `status->sendImage`, `status->sendVideo`, `status->sendVoice`) and group creation (`groups->create`) requires OpenWA 0.40.0 or later. The optional `$relink` parameter on `sessions->start` requires OpenWA 0.39.0 or later. The `chat.update` webhook event name requires OpenWA 0.37.0 or later. `messages->sendAlbum` requires OpenWA 0.34.0 or later. The `deniedPermissions` key of the `auth()` response requires OpenWA 0.33.0 or later. The `$idempotencyKey` parameter on `messages->clickButton` requires OpenWA 0.32.0 or later, and `memoryUsage` in the `sessions->stats()` response is omitted for non-admin or session-scoped keys starting in OpenWA 0.32.0. The `phone` key of a chat summary requires OpenWA 0.31.0 or later. The `linkPreview` key of a session's config requires OpenWA 0.30.3 or later. `messages->receipts` requires OpenWA 0.28.0 or later. `contacts->lid` requires OpenWA 0.27.1 or later. `groups->setMemberLabel` and the `match` search key require OpenWA 0.27.0 or later. Send idempotency, webhook failure redrive, message-window filters, poll choices, last-message types, and the `event.response` webhook event name require OpenWA 0.25.0 or later. The `message.receipt` and `poll.vote` webhook event names require OpenWA 0.26.0 or later.
 
-Official PHP SDK for [OpenWA](https://github.com/rmyndharis/OpenWA), the open-source WhatsApp API Gateway. OpenWA is an independent project, not affiliated with or endorsed by WhatsApp or Meta.
+Official PHP SDK for [OpenWA](https://github.com/Shouvikdasprojects/CodeWA), the open-source WhatsApp API Gateway. OpenWA is an independent project, not affiliated with or endorsed by WhatsApp or Meta.
 
 A synchronous client built on [Guzzle](https://docs.guzzlephp.org/), PSR-4 autoloaded.
 
 ## Install
 
 ```bash
-composer require rmyndharis/openwa
+composer require Shouvikdasprojects/CodeWA
 ```
 
 Requires PHP 8.1+ and Guzzle 7.9+ or 8.x. The namespace is `OpenWA\`.
@@ -178,7 +178,7 @@ headers: the gateway's own retries and an operator's redrive of a failed deliver
 ## Releasing
 
 Packagist installs this SDK from the mirror repository
-[`rmyndharis/openwa-php`](https://github.com/rmyndharis/openwa-php), not from the
+[`Shouvikdasprojects/CodeWA-php`](https://github.com/Shouvikdasprojects/CodeWA-php), not from the
 monorepo — Composer needs `composer.json` at a repository root and does not
 support subdirectories. Two workflows keep that mirror correct:
 

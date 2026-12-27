@@ -1,15 +1,15 @@
-# @rmyndharis/openwa
+# @Shouvikdasprojects/CodeWA
 
 This document describes SDK 0.21.0. The `quietHours` key of a session's config and `.reason` on API errors require OpenWA 0.41.3 or later. The `Idempotency-Key` header on status posts (`status.sendText`, `status.sendImage`, `status.sendVideo`, `status.sendVoice`) and group creation (`groups.create`) requires OpenWA 0.40.0 or later. The optional `relink` option on `sessions.start` requires OpenWA 0.39.0 or later. The `chat.update` webhook event name requires OpenWA 0.37.0 or later. `messages.sendAlbum` requires OpenWA 0.34.0 or later. The `deniedPermissions` field of the `auth()` response requires OpenWA 0.33.0 or later. The idempotency key parameter on `messages.clickButton` requires OpenWA 0.32.0 or later, and `SessionStatsOverview.memoryUsage` is optional starting in OpenWA 0.32.0. The `phone` field of a chat summary requires OpenWA 0.31.0 or later. The `linkPreview` key of a session's config requires OpenWA 0.30.3 or later. `messages.receipts` requires OpenWA 0.28.0 or later. `contacts.lid` requires OpenWA 0.27.1 or later. `groups.setMemberLabel`, the `match` key of the search query, and the `thumbnailUrl` and `thumbnailBase64` fields of `customLinkPreview` require OpenWA 0.27.0 or later. Send idempotency, webhook failure redrive, message-window filters, poll choices, last-message types, and the `event.response` webhook event name require OpenWA 0.25.0 or later. The `message.receipt` and `poll.vote` webhook event names require OpenWA 0.26.0 or later.
 
-Official JavaScript/TypeScript SDK for [OpenWA](https://github.com/rmyndharis/OpenWA), the open-source WhatsApp API Gateway. OpenWA is an independent project, not affiliated with or endorsed by WhatsApp or Meta.
+Official JavaScript/TypeScript SDK for [OpenWA](https://github.com/Shouvikdasprojects/CodeWA), the open-source WhatsApp API Gateway. OpenWA is an independent project, not affiliated with or endorsed by WhatsApp or Meta.
 
 Ships dual CJS + ESM builds with bundled type declarations.
 
 ## Install
 
 ```bash
-npm install @rmyndharis/openwa
+npm install @Shouvikdasprojects/CodeWA
 ```
 
 Requires Node.js >= 18 (relies on the global `fetch`).
@@ -17,7 +17,7 @@ Requires Node.js >= 18 (relies on the global `fetch`).
 ## Usage
 
 ```typescript
-import { OpenWAClient } from '@rmyndharis/openwa';
+import { OpenWAClient } from '@Shouvikdasprojects/CodeWA';
 
 const client = new OpenWAClient({
   baseUrl: 'https://your-gateway.example.com',
@@ -38,7 +38,7 @@ const result = await client.messages.sendText(session.id, {
 console.log(result.messageId);
 ```
 
-CommonJS consumers use `require('@rmyndharis/openwa')` identically.
+CommonJS consumers use `require('@Shouvikdasprojects/CodeWA')` identically.
 
 For an endpoint the SDK does not wrap, call `client.request({ method, path, query, body })`, which
 takes an `Idempotency-Key` as its second argument, or `client.requestBytes(...)` for a binary response body. A
@@ -105,7 +105,7 @@ signature. `WebhookDelivery` types the parsed body.
 
 ```typescript
 import express from 'express';
-import { verifyWebhookSignature, type WebhookDelivery } from '@rmyndharis/openwa';
+import { verifyWebhookSignature, type WebhookDelivery } from '@Shouvikdasprojects/CodeWA';
 
 const app = express();
 
@@ -139,10 +139,10 @@ automatically. Nothing long-lived exists to leak, expire, or migrate when
 2FA-bypass tokens lose direct publish in January 2027.
 
 One-time setup, required **before** the first tag — on npmjs.com, open the
-package settings for `@rmyndharis/openwa` and add a Trusted Publisher:
+package settings for `@Shouvikdasprojects/CodeWA` and add a Trusted Publisher:
 
 - Provider: **GitHub Actions**
-- Organization: `rmyndharis`
+- Organization: `Shouvikdasprojects`
 - Repository: `OpenWA`
 - Workflow filename: `js-sdk-release.yml` (the extension is part of the value)
 
