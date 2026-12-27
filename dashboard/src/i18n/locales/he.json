@@ -7,7 +7,7 @@
     "requestTimeout": "השער לא הגיב בזמן. ייתכן שהשינוי בכל זאת הוחל: בדקו לפני שתנסו שוב."
   },
   "common": {
-    "appName": "OpenWA",
+    "appName": "CodeWA",
     "updateAvailable": "גרסה v{{version}} זמינה",
     "loading": "טוען...",
     "cancel": "ביטול",
@@ -422,7 +422,7 @@
     "sessionNotKept": "המפתח התקבל, אבל הדפדפן הזה לא שמר את ה-Cookie של ה-Session. הדאשבורד וה-API צריכים להיות באותו אתר, או להיות מוגשים מאותו Origin.",
     "help": "צריך עזרה?",
     "viewDocs": "לצפייה בתיעוד",
-    "footer": "נבנה באהבה על ידי Yudhi Armyndharis וקהילת OpenWA",
+    "footer": "Made with ❤️ by Shouvik Das · CodeWA",
     "version": "v{{version}} · {{date}}",
     "logoutIncomplete": "ההתנתקות לא הגיעה אל השער. קובץ ה-cookie של ה-Session בדפדפן עשוי להישאר פעיל עד להתחברות מחדש או למחיקת קובצי ה-cookie של האתר."
   },
@@ -647,7 +647,7 @@
       "tos_block": "נחסם על ידי WhatsApp",
       "proxy_block": "החיבור חסום",
       "passkey_required": "נדרש מפתח גישה",
-      "passkey_required_note": "WhatsApp ביקש מפתח גישה כדי להשלים את קישור המכשיר. OpenWA אינו יכול להשיב לבקשה הזו, ולכן ניסיון נוסף עם קוד חדש לא ישלים את הקישור.",
+      "passkey_required_note": "WhatsApp ביקש מפתח גישה כדי להשלים את קישור המכשיר. CodeWA אינו יכול להשיב לבקשה הזו, ולכן ניסיון נוסף עם קוד חדש לא ישלים את הקישור.",
       "until": "עד {{date}}"
     }
   },
@@ -1120,7 +1120,7 @@
     "zeroMessages": "ללא שליחת הודעות",
     "noSession": {
       "title": "אין Session של WhatsApp מחובר ופעיל.",
-      "desc": "כדי לבדוק מספרי טלפון, OpenWA דורש לפחות Session אחד מאומת.",
+      "desc": "כדי לבדוק מספרי טלפון, CodeWA דורש לפחות Session אחד מאומת.",
       "goToSessions": "מעבר אל Sessions"
     },
     "tabs": {
@@ -1251,7 +1251,7 @@
       "postgres": "PostgreSQL",
       "postgresDesc": "מסד נתונים מוכן לייצור",
       "useBuiltIn": "שימוש בקונטיינר PostgreSQL מובנה",
-      "builtInDesc": "OpenWA ינהל עבורך קונטיינר PostgreSQL",
+      "builtInDesc": "CodeWA ינהל עבורך קונטיינר PostgreSQL",
       "dbName": "שם מסד הנתונים",
       "schema": "סכמה",
       "schemaDesc": "סכמת PostgreSQL (לא חלה על SQLite). ברירת מחדל 'public'. הסכמה חייבת להיות קיימת מראש.",
@@ -1286,7 +1286,7 @@
       "enable": "הפעלת Redis",
       "enableDesc": "משמש למטמון, לתורי BullMQ, למוני הגבלת קצב ולהפצת WebSocket בין צמתים מרובים",
       "useBuiltIn": "שימוש בקונטיינר Redis מובנה",
-      "builtInDesc": "OpenWA ינהל עבורך קונטיינר Redis",
+      "builtInDesc": "CodeWA ינהל עבורך קונטיינר Redis",
       "queueTitle": "הפעלת מערכת התורים BullMQ",
       "queueDesc": "שימוש בתורי הודעות לאספקה אמינה של הודעות ו-Webhooks",
       "statsTitle": "סטטיסטיקות תור",
@@ -1308,7 +1308,7 @@
       "s3": "Amazon S3",
       "s3Desc": "אחסון ענן (תואם S3)",
       "useBuiltIn": "שימוש בקונטיינר MinIO מובנה",
-      "builtInDesc": "OpenWA ינהל עבורך קונטיינר MinIO (תואם S3)",
+      "builtInDesc": "CodeWA ינהל עבורך קונטיינר MinIO (תואם S3)",
       "storagePath": "נתיב אחסון",
       "bucket": "שם Bucket",
       "region": "אזור (Region)",
@@ -1367,7 +1367,7 @@
       "importFailed": "לא ניתן לייבא את הנתונים",
       "importOk": "הנתונים יובאו",
       "importConfirm": "הייבוא יחליף את כל הנתונים הנוכחיים בגיבוי ({{rows}} שורות). לא ניתן לבטל פעולה זו. להמשיך?",
-      "invalidFile": "הקובץ הזה אינו גיבוי נתונים תקין של OpenWA.",
+      "invalidFile": "הקובץ הזה אינו גיבוי נתונים תקין של CodeWA.",
       "importTooLarge": "הגיבוי גדול מדי עבור מגבלת הבקשה. הגדילו את BODY_SIZE_LIMIT בשרת ונסו שוב.",
       "importStopped": "השרת נעצר במהלך הייבוא וביטל אותו, כך שהנתונים לא השתנו. ייבאו שוב את אותו הקובץ כשהשרת יחזור לפעול.",
       "importUnknown": "תוצאת הייבוא אינה ידועה"
@@ -1403,7 +1403,7 @@
     "uninstallConfirm": "להסיר את \"{{name}}\"? פעולה זו תמחק את הקבצים שלו.",
     "empty": {
       "title": "לא נמצאו תוספים",
-      "description": "ניתן להתקין תוספים כדי להרחיב את היכולות של OpenWA"
+      "description": "ניתן להתקין תוספים כדי להרחיב את היכולות של CodeWA"
     },
     "config": {
       "title": "הגדרת {{name}}",
@@ -1426,7 +1426,7 @@
       "trustWarning": "תוספים רצים עם הרשאות התהליך המלאות של השער — ארגז החול מכיל קריסות, לא קוד זדוני. התקינו רק תוספים שאתם סומכים עליהם.",
       "choose": "בחירת קובץ ‎.zip‎…",
       "tooLarge": "הקובץ חורג מהמגבלה של ‎5 MB‎.",
-      "catalogHint": "התקינו ישירות מקטלוג התוספים של OpenWA. קובץ ה-.zip נשלף מהשרת דרך מגן ה-SSRF, מאומת ומורץ בארגז חול.",
+      "catalogHint": "התקינו ישירות מקטלוג התוספים של CodeWA. קובץ ה-.zip נשלף מהשרת דרך מגן ה-SSRF, מאומת ומורץ בארגז חול.",
       "catalogTeaser": "מחפשים תוספים?",
       "catalogTeaserSuffix": "סוקר את החנות הרשמית.",
       "tabCatalog": "קטלוג",
