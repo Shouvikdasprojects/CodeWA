@@ -1,4 +1,4 @@
-# Shouvikdasprojects-openwa
+# rmyndharis-openwa
 
 This document describes SDK 0.21.0. The `quietHours` key of a session's config and `.reason` on API errors require CodeWA 0.41.3 or later. The `Idempotency-Key` header on status posts (`status.send_text`, `status.send_image`, `status.send_video`, `status.send_voice`) and group creation (`groups.create`) requires CodeWA 0.40.0 or later. The optional `relink` argument on `sessions.start` requires CodeWA 0.39.0 or later. The `chat.update` webhook event name requires CodeWA 0.37.0 or later. `messages.send_album` requires CodeWA 0.34.0 or later. The `deniedPermissions` key of the `auth()` response requires CodeWA 0.33.0 or later. The `idempotency_key` parameter on `messages.click_button` requires CodeWA 0.32.0 or later, and `SessionStatsOverview.memoryUsage` is optional starting in CodeWA 0.32.0. The `phone` key of a chat summary requires CodeWA 0.31.0 or later. The `linkPreview` key of a session's config requires CodeWA 0.30.3 or later. `messages.receipts` requires CodeWA 0.28.0 or later. `contacts.lid` requires CodeWA 0.27.1 or later. `groups.set_member_label`, the `match` key of the search query, and the `thumbnailUrl` and `thumbnailBase64` keys of `CustomLinkPreview` require CodeWA 0.27.0 or later. Send idempotency, webhook failure redrive, message-window filters, poll choices, last-message types, and the `event.response` webhook event name require CodeWA 0.25.0 or later. The `message.receipt` and `poll.vote` webhook event names require CodeWA 0.26.0 or later.
 
@@ -9,7 +9,7 @@ A synchronous client built on [httpx](https://www.python-httpx.org/), with bundl
 ## Install
 
 ```bash
-pip install Shouvikdasprojects-openwa
+pip install rmyndharis-openwa
 ```
 
 Requires Python 3.9+. The importable module is `openwa`.

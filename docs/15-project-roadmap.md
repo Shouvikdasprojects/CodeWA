@@ -579,7 +579,7 @@ in `0.2.2` and the five client SDKs across `0.7.3`–`0.8.19`; the rest remain o
 | Feature                | Priority | Status                                             | Description                     |
 | ---------------------- | -------- | -------------------------------------------------- | ------------------------------- |
 | JavaScript/Node.js SDK | P1       | ✅ Shipped (`@Shouvikdasprojects/CodeWA`)                  | Official client library         |
-| Python SDK             | P2       | ✅ Shipped (`Shouvikdasprojects-openwa`)                   | Python client library           |
+| Python SDK             | P2       | ✅ Shipped (`rmyndharis-openwa`)                   | Python client library           |
 | PHP SDK                | P2       | ✅ Shipped (`Shouvikdasprojects/CodeWA`)                   | PHP client library              |
 | Java SDK               | P2       | ✅ Shipped (`com.Shouvikdasprojects:openwa`)               | Java client library             |
 | Go SDK                 | P2       | ✅ Shipped (`github.com/Shouvikdasprojects/CodeWA/sdk/go`) | Go client library               |

@@ -9,12 +9,12 @@ CodeWA ships five official, hand-written client libraries for the REST API. They
 | Language                | Package                                                                                | Install                              | Notes                                                                            |
 | ----------------------- | -------------------------------------------------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------- |
 | JavaScript / TypeScript | [`@Shouvikdasprojects/CodeWA`](https://www.npmjs.com/package/@Shouvikdasprojects/CodeWA)               | `npm install @Shouvikdasprojects/CodeWA`     | Dual ESM + CJS, bundled `.d.ts` types, Node 18+                                  |
-| Python                  | [`Shouvikdasprojects-openwa`](https://pypi.org/project/Shouvikdasprojects-openwa/)                     | `pip install Shouvikdasprojects-openwa`      | Synchronous (httpx), PEP 561 typed, Python 3.9+                                  |
+| Python                  | [`rmyndharis-openwa`](https://pypi.org/project/rmyndharis-openwa/)                     | `pip install rmyndharis-openwa`      | Synchronous (httpx), PEP 561 typed, Python 3.9+                                  |
 | PHP                     | [`Shouvikdasprojects/CodeWA`](https://packagist.org/packages/Shouvikdasprojects/CodeWA)                | `composer require Shouvikdasprojects/CodeWA` | Synchronous (Guzzle 7.9+ or 8), PSR-4, PHP 8.1+                                  |
 | Java                    | [`com.Shouvikdasprojects:openwa`](https://central.sonatype.com/artifact/com.Shouvikdasprojects/CodeWA) | Maven Central                        | Sync, `java.net.http`. See [`sdk/java/README.md`](../sdk/java/README.md).        |
 | Go                      | [`github.com/Shouvikdasprojects/CodeWA/sdk/go`](../sdk/go)                                     | `go get`                             | Stdlib-only, no third-party deps. See [`sdk/go/README.md`](../sdk/go/README.md). |
 
-> The import names differ from the dist names where the ecosystem requires it. Python installs `Shouvikdasprojects-openwa` but imports `openwa`; the client class is `OpenWAClient` in JS, Python and Java (package `com.Shouvikdasprojects.openwa`), `CodeWA\Client` in PHP, and `openwa.Client` in Go (module path `github.com/Shouvikdasprojects/CodeWA/sdk/go`, package `openwa`).
+> The import names differ from the dist names where the ecosystem requires it. Python installs `rmyndharis-openwa` but imports `openwa`; the client class is `OpenWAClient` in JS, Python and Java (package `com.Shouvikdasprojects.openwa`), `CodeWA\Client` in PHP, and `openwa.Client` in Go (module path `github.com/Shouvikdasprojects/CodeWA/sdk/go`, package `openwa`).
 
 ### Design Principles
 
@@ -434,14 +434,14 @@ The Python SDK is a **synchronous** client built on [`httpx`](https://www.python
 The PyPI distribution name and the import package differ:
 
 ```bash
-pip install Shouvikdasprojects-openwa
+pip install rmyndharis-openwa
 ```
 
 ```python
 from openwa import OpenWAClient
 ```
 
-- **Distribution (PyPI):** `Shouvikdasprojects-openwa`
+- **Distribution (PyPI):** `rmyndharis-openwa`
 - **Import package:** `openwa`
 - **Client class:** `OpenWAClient`
 - **Python:** `>=3.9` (per `pyproject.toml`)
@@ -1182,7 +1182,7 @@ The five SDKs are versioned **independently of the gateway** and of each other, 
 | SDK                   | Registry             | Package                               |
 | --------------------- | -------------------- | ------------------------------------- |
 | JavaScript/TypeScript | npm                  | `@Shouvikdasprojects/CodeWA`                  |
-| Python                | PyPI                 | `Shouvikdasprojects-openwa`                   |
+| Python                | PyPI                 | `rmyndharis-openwa`                   |
 | PHP                   | Packagist            | `Shouvikdasprojects/CodeWA`                   |
 | Java                  | Maven Central        | `com.Shouvikdasprojects:openwa`               |
 | Go                    | (none — module path) | `github.com/Shouvikdasprojects/CodeWA/sdk/go` |

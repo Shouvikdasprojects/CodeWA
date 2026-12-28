@@ -50,6 +50,8 @@ services:
         value: "true"
       - key: ENABLE_SWAGGER
         value: "true"
+      - key: CORS_ORIGINS
+        value: https://codewa-website.pages.dev
       # External free PostgreSQL (Neon / Supabase) so data survives free-tier restarts
       # Set these in the Render Dashboard after creating your free Postgres database:
       - key: DATABASE_TYPE

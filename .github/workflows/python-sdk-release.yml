@@ -1,6 +1,6 @@
 name: Python SDK Release
 
-# Publishes Shouvikdasprojects-openwa to PyPI from sdk/python.
+# Publishes rmyndharis-openwa to PyPI from sdk/python.
 #
 # Authentication is PyPI Trusted Publishing (OIDC) — there is deliberately NO PyPI token in this
 # workflow or in the repository secrets. PyPI mints a short-lived credential from the GitHub OIDC

@@ -6632,7 +6632,7 @@ List the remote plugin catalog annotated with this instance's install state. (De
     "type": "extension",
     "description": "Auto-translate group messages",
     "author": "openwa-plugins",
-    "download": "https://github.com/openwa-plugins/group-translate/releases/download/v1.2.0/group-translate.zip#sha256=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "download": "https://github.com/Shouvikdasprojects/CodeWA-plugins/group-translate/releases/download/v1.2.0/group-translate.zip#sha256=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
     "installed": true,
     "installedVersion": "1.1.0",
     "updateAvailable": true
@@ -6747,7 +6747,7 @@ Content pinning: append `#sha256=<64 hex>` (URL fragment — never sent to the s
 
 ```json
 {
-  "url": "https://github.com/openwa-plugins/chat-flow/releases/download/v1.0.0/chat-flow.zip#sha256=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  "url": "https://github.com/Shouvikdasprojects/CodeWA-plugins/chat-flow/releases/download/v1.0.0/chat-flow.zip#sha256=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 }
 ```
 

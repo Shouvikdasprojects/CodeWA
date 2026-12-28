@@ -144,7 +144,7 @@ jobs:
           fi
 
           git config user.name "Shouvikdasprojects"
-          git config user.email "yudhi@Shouvikdasprojects.com"
+          git config user.email "shouvikdaswork@gmail.com"
           # Same split the mirror workflow performs, taken at THIS tag: subtree split is deterministic,
           # so the commit this produces is the one mirror `main` already carries for the same tree.
           SPLIT_SHA="$(git subtree split --prefix=sdk/php HEAD)"

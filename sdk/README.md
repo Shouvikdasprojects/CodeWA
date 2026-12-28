@@ -17,7 +17,7 @@ domain models remain stable on top.
 | Language                | Package                                      | Notes                                                       |
 | ----------------------- | -------------------------------------------- | ----------------------------------------------------------- |
 | JavaScript / TypeScript | [`@Shouvikdasprojects/CodeWA`](javascript/)          | dual ESM/CJS, bundled types                                 |
-| Python                  | [`Shouvikdasprojects-openwa`](python/)               | sync (httpx), PEP 561 typed                                 |
+| Python                  | [`rmyndharis-openwa`](python/)               | sync (httpx), PEP 561 typed                                 |
 | PHP                     | [`Shouvikdasprojects/CodeWA`](php/)                  | sync (Guzzle, PHP 8.1+)                                     |
 | Java                    | [`com.Shouvikdasprojects:openwa`](java/)             | sync (java.net.http + Gson, Java 17)                        |
 | Go                      | [`github.com/Shouvikdasprojects/CodeWA/sdk/go`](go/) | stdlib-only, context-first, injectable transport (Go 1.22+) |
@@ -117,7 +117,7 @@ try {
 ## Python
 
 ```bash
-pip install Shouvikdasprojects-openwa
+pip install rmyndharis-openwa
 ```
 
 ```python

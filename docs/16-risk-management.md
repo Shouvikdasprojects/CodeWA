@@ -510,7 +510,7 @@ Hour 8-24:
 
 - [ ] GitHub owner transfer
 - [ ] Repository secrets: `DOCKERHUB_USERNAME`/`DOCKERHUB_TOKEN`, `RELEASE_PAT`, `MAVEN_CENTRAL_USERNAME`/`MAVEN_CENTRAL_PASSWORD`, `GPG_PRIVATE_KEY`/`GPG_PASSPHRASE`, `PHP_SDK_SPLIT_TOKEN`
-- [ ] Registries: Docker Hub `Shouvikdasprojects/CodeWA`, npm `@Shouvikdasprojects/CodeWA` and PyPI `Shouvikdasprojects-openwa` (trusted publishers bound to this repository), Maven Central `com.Shouvikdasprojects`, Packagist `Shouvikdasprojects/CodeWA` via the `Shouvikdasprojects/CodeWA-php` mirror; GHCR images and Go module tags follow the GitHub repository
+- [ ] Registries: Docker Hub `Shouvikdasprojects/CodeWA`, npm `@Shouvikdasprojects/CodeWA` and PyPI `rmyndharis-openwa` (trusted publishers bound to this repository), Maven Central `com.Shouvikdasprojects`, Packagist `Shouvikdasprojects/CodeWA` via the `Shouvikdasprojects/CodeWA-php` mirror; GHCR images and Go module tags follow the GitHub repository
 - [ ] Domain ownership
 - [ ] Cloud accounts
 

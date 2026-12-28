@@ -1,8 +1,8 @@
 {
   "name": "codewa",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "CodeWA - Modern Self-Hosted WhatsApp API Gateway",
-  "author": "Shouvik Das <shouvikdaswork@gmail.com> (CodeWA; based on OpenWA by Yudhi AShouvikdasprojects & Contributors)",
+  "author": "Shouvik Das <shouvikdaswork@gmail.com> (CodeWA; based on OpenWA by Yudhi Armyndharis & Contributors)",
   "homepage": "https://github.com/Shouvikdasprojects/CodeWA",
   "repository": {
     "type": "git",

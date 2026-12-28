@@ -425,7 +425,7 @@ Report privately through either channel:
 
 1. **GitHub Security Advisories** (preferred) — open a private report at
    <https://github.com/Shouvikdasprojects/CodeWA/security/advisories/new>
-2. **Email** — yudhi@Shouvikdasprojects.com
+2. **Email** — shouvikdaswork@gmail.com
 
 Include, where possible:
 

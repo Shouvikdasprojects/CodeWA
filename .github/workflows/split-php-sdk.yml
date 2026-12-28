@@ -76,7 +76,7 @@ jobs:
             exit 0
           fi
           git config user.name "Shouvikdasprojects"
-          git config user.email "yudhi@Shouvikdasprojects.com"
+          git config user.email "shouvikdaswork@gmail.com"
           # An unrelated main commit schedules no replacement run under the SDK path filter.
           # Compare SDK content, retaining the tested HEAD for the split and the push.
           git fetch --no-tags origin refs/heads/main

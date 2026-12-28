@@ -1129,7 +1129,7 @@ contacts:
 
   security_lead:
     name: 'Security Lead'
-    email: 'yudhi@Shouvikdasprojects.com' # see SECURITY.md — GitHub Security Advisories preferred
+    email: 'shouvikdaswork@gmail.com' # see SECURITY.md — GitHub Security Advisories preferred
 
   escalation:
     - level: 1

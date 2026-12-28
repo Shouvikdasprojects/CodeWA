@@ -347,7 +347,7 @@ export class InfraStatusController {
   @Get('update-check')
   @RequireRole(ApiKeyRole.ADMIN)
   @ApiOperation({
-    summary: 'Compare the running version with the latest OpenWA release',
+    summary: 'Compare the running version with the latest CodeWA release',
     description:
       'Reads the latest published GitHub release through the SSRF-guarded fetch and caches it. ' +
       'Set UPDATE_CHECK_ENABLED=false to turn the outbound request off.',

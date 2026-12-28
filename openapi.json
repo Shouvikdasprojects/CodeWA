@@ -8882,7 +8882,7 @@
             }
           }
         },
-        "summary": "Compare the running version with the latest OpenWA release",
+        "summary": "Compare the running version with the latest CodeWA release",
         "tags": [
           "infrastructure"
         ]
@@ -19808,7 +19808,7 @@
     "contact": {
       "name": "OpenWA",
       "url": "https://github.com/Shouvikdasprojects/CodeWA",
-      "email": "yudhi@Shouvikdasprojects.com"
+      "email": "shouvikdaswork@gmail.com"
     }
   },
   "tags": [
