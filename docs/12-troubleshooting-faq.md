@@ -181,7 +181,7 @@ docker compose up -d --build   # `docker compose pull` never updates it
 - You reach the instance directly over plain HTTP (a host:port allocation, a private network, a
   panel like Pterodactyl) rather than through a TLS-terminating reverse proxy
 
-**Cause:** In production OpenWA sends the CSP `upgrade-insecure-requests` directive, which tells the
+**Cause:** In production CodeWA sends the CSP `upgrade-insecure-requests` directive, which tells the
 browser to upgrade every sub-resource fetch to HTTPS. That is correct behind a TLS proxy. Over plain
 HTTP the browser upgrades the dashboard's own script requests to `https://`, the non-TLS server
 cannot answer them, no JavaScript runs, and React never mounts — a blank page. The failure happens
@@ -200,7 +200,7 @@ docker compose exec openwa-api printenv NODE_ENV CSP_UPGRADE_INSECURE_REQUESTS
 A production boot that serves the dashboard with the opt-out unset prints a warning naming this
 setting. If you are behind a TLS proxy, ignore that warning — the directive is doing its job.
 
-> The alternative is to front OpenWA with your own TLS-terminating reverse proxy (the shipped
+> The alternative is to front CodeWA with your own TLS-terminating reverse proxy (the shipped
 > `docker-compose.yml` has none; see the nginx example in 12.8), which serves the dashboard over
 > HTTPS and makes the upgrade a no-op.
 
@@ -299,8 +299,8 @@ initialization deadline, without it.
 
 **Cause:** WhatsApp added a passkey (WebAuthn) step to its companion linking handshake for some
 accounts. That step is enforced server-side inside the linking frames, which live in the engine
-libraries; neither whatsapp-web.js 1.34.8 nor Baileys 7.2.4 implements it, and OpenWA passes the
-QR string and the pairing-code request straight through to those libraries. There is no OpenWA-side
+libraries; neither whatsapp-web.js 1.34.8 nor Baileys 7.2.4 implements it, and CodeWA passes the
+QR string and the pairing-code request straight through to those libraries. There is no CodeWA-side
 fix, and nothing on the client side changes the outcome: switching engine, using a pairing code instead
 of a QR, or presenting a different client identity (`BAILEYS_BROWSER_NAME` or otherwise) all end at the
 same gate. Re-registering the number as a different account type has also been tried by the community
@@ -324,7 +324,7 @@ session never becomes `ready`_ below.
 **Cause:** the pairing request carries the linked-device identity, and some accounts reject a
 non-standard one. The default device name is `Ubuntu`; if `BAILEYS_BROWSER_NAME` is set to a custom
 brand, set it back to `Ubuntu` (or another standard OS name like `macOS` or `Windows`),
-restart OpenWA itself (the name is read at boot, so stopping and starting the session is not enough),
+restart CodeWA itself (the name is read at boot, so stopping and starting the session is not enough),
 and request a fresh code. The name applies to new pairings only; a session that is already linked
 keeps the name it was paired with until it is re-linked. See the phone-number pairing example in
 `docs/examples/session-phone-number-pairing.md`.
@@ -407,7 +407,7 @@ curl -X POST "$BASE/api/sessions/{sessionId}/start" -H "X-API-Key: $API_KEY"
 > `proxyUrl` field on `POST /api/sessions` or `PATCH /api/sessions/:sessionId/proxy` (ADMIN key for
 > both), not via environment variables. When using an `http://` or `https://` proxy with the default
 > `SESSION_PROXY_URL_FETCH=true`, the proxy resolves caller-supplied media and link-preview hostnames
-> itself, so DNS rebinding or split-horizon internal DNS can bypass OpenWA's DNS pinning. Configure
+> itself, so DNS rebinding or split-horizon internal DNS can bypass CodeWA's DNS pinning. Configure
 > proxy-side egress ACLs blocking loopback (`127.0.0.0/8`, `::1`), RFC 1918 (`10.0.0.0/8`,
 > `172.16.0.0/12`, `192.168.0.0/16`), link-local and cloud metadata (`169.254.169.254`, `fe80::/10`),
 > and IPv6 unique-local (`fc00::/7`), or use a SOCKS proxy or `SESSION_PROXY_URL_FETCH=false`.
@@ -432,9 +432,9 @@ stuck. Often seen on ARM64 (e.g. Raspberry Pi) after upgrading to v0.2.x.
 stalls the post-link sync. (If you also see `chrome_crashpad_handler: --database is required` _and the
 session never starts at all_, that is a different problem — see "Session fails to launch …" below.)
 
-**Fix:** OpenWA reconciles a missed `ready` event when WhatsApp Web is connected, the injected
+**Fix:** CodeWA reconciles a missed `ready` event when WhatsApp Web is connected, the injected
 runtime is available, and whatsapp-web.js has populated the linked account identity. By default
-(`WWEBJS_WEB_VERSION` unset or `off`), OpenWA disables remote HTML pinning and loads the first-party
+(`WWEBJS_WEB_VERSION` unset or `off`), CodeWA disables remote HTML pinning and loads the first-party
 build served by WhatsApp with zero third-party fetches. If your environment still hits a WA-Web
 compatibility hang, pin a known-good WA-Web build together with its SHA-256 digest:
 
@@ -447,10 +447,10 @@ WWEBJS_WEB_VERSION_SHA256=<64-char hex sha256 of the downloaded HTML>
 Restart the container after changing it. Pick the build from
 [wppconnect-team/wa-version](https://github.com/wppconnect-team/wa-version) (the `html/` folder) or
 an operator-controlled mirror (`WWEBJS_WEB_VERSION_REMOTE_PATH`), compute the SHA-256 digest of that
-HTML file, and set `WWEBJS_WEB_VERSION_SHA256`. OpenWA verifies the digest over the raw fetched bytes
+HTML file, and set `WWEBJS_WEB_VERSION_SHA256`. CodeWA verifies the digest over the raw fetched bytes
 before writing `<SESSION_DATA_PATH>/.wa-web-cache/<version>.html` and re-verifies the digest on every
-subsequent cache hit. If the cached file was modified, OpenWA deletes it and re-fetches; if fetched
-bytes fail verification, OpenWA refuses the pin with warning `web_version_html_hash_mismatch` and
+subsequent cache hit. If the cached file was modified, CodeWA deletes it and re-fetches; if fetched
+bytes fail verification, CodeWA refuses the pin with warning `web_version_html_hash_mismatch` and
 starts on the live first-party build. A build the registry no longer serves cannot be fetched, and
 the session starts on the live build rather than the pin you asked for, with a warning at start
 (action `web_version_html_unavailable`, naming the build, the URL and the reason).
@@ -475,7 +475,7 @@ at start (the `web_version_html_unavailable` warning above) and the live build l
 Web's service worker can serve its own cached build without the request reaching whatsapp-web.js. In
 the second case the page runs a different build than the one requested, while the startup line
 `Pinning WhatsApp Web version …` still names the requested build.
-When a session reaches `ready`, OpenWA reads the build the page reports and logs it (action
+When a session reaches `ready`, CodeWA reads the build the page reports and logs it (action
 `web_version_running`); when a pin was requested and the page runs a different build, it logs a
 warning naming both (action `web_version_pin_not_applied`). The comparison ignores the registry's
 suffix such as `-alpha`, so a pin and the same bare build count as a match.
@@ -485,7 +485,7 @@ the pin did not cover that page load, and a session that works on that build nee
 Whether the service worker answers can differ from one page load to the next, so a later restart may
 load the pin. When you report a problem with the session, include both builds.
 
-If the session is still `authenticating` 90 s after the link, OpenWA stops waiting. If WhatsApp Web
+If the session is still `authenticating` 90 s after the link, CodeWA stops waiting. If WhatsApp Web
 reports the session connected but its event bridge never attached, the session is marked `failed` with
 the credentials kept (action `ready_reconcile_bridge_dead`), whether it was linked in that start or
 restored: restart it to relaunch the browser. Otherwise, a session linked by a QR or pairing code in
@@ -623,7 +623,7 @@ limit the instant before the failure — that tells you A vs B. If neither moves
 > **Engine:** This issue applies to the `whatsapp-web.js` engine only (Chromium/Puppeteer-based). It does not affect `ENGINE_TYPE=baileys`.
 
 **Symptoms:** A `whatsapp-web.js` session that was already authenticated fails within seconds of
-**Start** after upgrading OpenWA — no QR is produced — and the session's `lastError` / container log
+**Start** after upgrading CodeWA — no QR is produced — and the session's `lastError` / container log
 show:
 
 ```text
@@ -680,9 +680,9 @@ so the stop → start sequence alone is sufficient once the engine is gone.
 **Symptoms:** The session reaches `ready` normally, then at almost exactly five minutes WhatsApp Web
 reloads, briefly returns to `CONNECTED`/`hasSynced`, and navigates to
 `?post_logout=1&logout_reason=0`. The phone silently removes the companion from Linked devices and
-OpenWA returns to a fresh QR because `whatsapp-web.js` deletes LocalAuth credentials on `LOGOUT`.
+CodeWA returns to a fresh QR because `whatsapp-web.js` deletes LocalAuth credentials on `LOGOUT`.
 
-**Cause:** OpenWA used to backfill active WhatsApp Status posts immediately in its `ready` callback by
+**Cause:** CodeWA used to backfill active WhatsApp Status posts immediately in its `ready` callback by
 fetching `status@broadcast`. Some accounts tolerate that request, but affected accounts have the new
 companion revoked at WhatsApp Web's first scheduled reload. A minimal `whatsapp-web.js` client using
 the same container, browser, account and Web build remains linked when it does not perform this eager
@@ -707,11 +707,11 @@ and only gives up after five clicks that fail to land — at that point a human 
 once, so the session stops instead of being silently unlinked by WhatsApp about five minutes later.
 
 > **If the modal is not in English:** by default the detector matches only the English button label
-> (`Continue`) under the English heading ("What's new"). OpenWA appends `--lang=en-US` to the browser
+> (`Continue`) under the English heading ("What's new"). CodeWA appends `--lang=en-US` to the browser
 > flags unless `PUPPETEER_ARGS` already carries a `--lang`, but that sets the browser's language, and
 > WhatsApp Web may still render in the account's own language. For another language, add the modal's
 > confirm-button label to `WWEBJS_ONBOARDING_CONTINUE_LABELS` (for example `Continuar`) and restart
-> OpenWA itself: the value is read at boot, so stopping and starting the session is not enough. A
+> CodeWA itself: the value is read at boot, so stopping and starting the session is not enough. A
 > configured label is clicked
 > without the English heading check, but only on a button inside a visible dialog. If your deployment gets a
 > localised modal without a matching label, it is **not** auto-dismissed and the session never reaches
@@ -901,7 +901,7 @@ not recognise: see "Session stuck at `action_required`" above.
 
 **Symptoms:**
 
-- Startup logs contain `The installed whatsapp-web.js is missing N of OpenWA's install-time patches: …`,
+- Startup logs contain `The installed whatsapp-web.js is missing N of CodeWA's install-time patches: …`,
   or the same line naming `@whiskeysockets/baileys`
 - One capability fails while everything around it works: an unnamed `500` from a single route,
   or a status media send that never arrives
@@ -911,7 +911,7 @@ not recognise: see "Session stuck at `action_required`" above.
 - On whatsapp-web.js, a session that is not linked yet never shows a QR code, and the start fails with
   `auth timeout` (the login-route patch is missing)
 
-**Cause:** OpenWA applies thirteen exact source transforms to its engine libraries at install time
+**Cause:** CodeWA applies thirteen exact source transforms to its engine libraries at install time
 (docs/29 §29.3). The Docker image runs them without `--best-effort`, so a source shape a patcher
 cannot recognise fails the image build. Source installs run the Puppeteer compatibility transform
 without best-effort too, because browser teardown depends on it. The other transforms use
@@ -1010,7 +1010,7 @@ taken when the gateway handles a message, so a stalled gateway process shows the
 
 One cause of a page holding messages is the browser's storage. Chrome for Testing keeps the IndexedDB of a
 new profile in SQLite, where one write transaction blocks every other write of the same database, so one
-long write inside WhatsApp Web holds inbound messages back for every chat. OpenWA starts a new browser
+long write inside WhatsApp Web holds inbound messages back for every chat. CodeWA starts a new browser
 profile on LevelDB instead, by appending `--enable-features=IdbSqliteOnDiskRollout:stage/UseLevelDbForNewStores`
 to the browser flags unless `PUPPETEER_ARGS` names an `IdbSqlite` feature itself or the profile already
 holds a SQLite store (`Default/IndexedDB/https_web.whatsapp.com_0/` in its profile, where LevelDB uses
@@ -1029,7 +1029,7 @@ deletes the existing store on start.
 - Upload timeout
 - A send with a `url` answers `400` `Destination address is not allowed` for an address that is public
 
-**A `url` that redirects:** OpenWA follows a redirect (`3xx`, such as http to https, a CDN or an attachment store) up to
+**A `url` that redirects:** CodeWA follows a redirect (`3xx`, such as http to https, a CDN or an attachment store) up to
 five hops and checks every hop as it checks the first URL, so a redirect that leads to a public address works. A hop to a
 blocked address answers `400` `Destination address is not allowed`; a host named in `SSRF_ALLOWED_HOSTS` is exempt from
 that check at any hop. A chain of more than five hops, a hop from `https` to `http` (unless
@@ -1050,7 +1050,7 @@ MEDIA_DOWNLOAD_MAX_BYTES=52428800
 BODY_SIZE_LIMIT=25mb
 
 # Behind nginx, raise client_max_body_size to match: its default is 1m, so a base64 media send
-# is refused with nginx's own HTML 413 before OpenWA sees it. Behind ingress-nginx, set the
+# is refused with nginx's own HTML 413 before CodeWA sees it. Behind ingress-nginx, set the
 # nginx.ingress.kubernetes.io/proxy-body-size annotation (default 1m).
 
 # Note: send the body uncompressed. A request carrying Content-Encoding: gzip (or deflate/br)
@@ -1109,7 +1109,7 @@ instead of `TimeoutError`.
 
 One trigger was reproduced in a test: with another tab in front, so that the WhatsApp Web page was
 hidden, a valid H.264/AAC MP4 failed after 20 seconds with exactly this error, while the same page
-prepared the same file as a document, and an image, in milliseconds. It has not been seen in OpenWA,
+prepared the same file as a document, and an image, in milliseconds. It has not been seen in CodeWA,
 which runs a single headless page in front.
 
 **Diagnosis:**
@@ -1353,7 +1353,7 @@ docker exec <container> ps aux
 
 # Check the journal mode
 sqlite3 ./data/openwa.sqlite "PRAGMA journal_mode;"
-# Default is: wal. OpenWA sets it on every open, so readers do not wait on a writer; it answers delete
+# Default is: wal. CodeWA sets it on every open, so readers do not wait on a writer; it answers delete
 # only with SQLITE_JOURNAL_MODE=DELETE (the opt-out for network filesystems), or when the filesystem
 # cannot hold WAL (the boot log then warns with the mode in effect)
 ```
@@ -1481,9 +1481,9 @@ docker exec openwa-api curl http://host.docker.internal:8080
 
 ### General Questions
 
-**Q: Is OpenWA safe to use?**
+**Q: Is CodeWA safe to use?**
 
-> A: OpenWA uses unofficial WhatsApp Web API. While we implement best practices to avoid detection, there's inherent risk of account restrictions. We recommend:
+> A: CodeWA uses unofficial WhatsApp Web API. While we implement best practices to avoid detection, there's inherent risk of account restrictions. We recommend:
 >
 > - Use dedicated phone number (not personal)
 > - Don't send spam or bulk unsolicited messages
@@ -1522,7 +1522,7 @@ docker exec openwa-api curl http://host.docker.internal:8080
 
 **Q: Can I use WhatsApp Business account?**
 
-> A: Yes, OpenWA works with both personal and WhatsApp Business accounts. Note that WhatsApp Business API (official Meta API) is different and not supported.
+> A: Yes, CodeWA works with both personal and WhatsApp Business accounts. Note that WhatsApp Business API (official Meta API) is different and not supported.
 
 **Q: How to avoid getting banned?**
 
@@ -1584,8 +1584,8 @@ server {
     listen 443 ssl;
     server_name api.example.com;
 
-    # nginx refuses a request body over 1m by default, below the 25mb OpenWA itself accepts
-    # (BODY_SIZE_LIMIT), so base64 media sends would answer 413 before reaching OpenWA.
+    # nginx refuses a request body over 1m by default, below the 25mb CodeWA itself accepts
+    # (BODY_SIZE_LIMIT), so base64 media sends would answer 413 before reaching CodeWA.
     # Keep this at or above BODY_SIZE_LIMIT.
     client_max_body_size 25m;
 
@@ -1610,21 +1610,21 @@ server {
 
 An import whose restore runs longer than `proxy_read_timeout` is answered `504` by nginx while the restore keeps running on the gateway, so raise `proxy_read_timeout` (for example to `3600`) for a large restore.
 
-**Then set `TRUSTED_PROXIES` in your `.env`.** With it empty, OpenWA correctly refuses to trust the
+**Then set `TRUSTED_PROXIES` in your `.env`.** With it empty, CodeWA correctly refuses to trust the
 spoofable `X-Forwarded-For` header, which has a side effect worth knowing: every client appears as
 the proxy's address, so ALL traffic shares one rate-limit bucket (a single abuser rate-limits
 everyone) and per-key IP allowlists (`allowedIps`) evaluate the proxy for every caller. Name the
 proxy to key limits per client. For the bundled compose (whose published port traverses Docker's
 NAT, so the container sees the bridge gateway, not 127.0.0.1) use the compose network subnet, e.g.
 `TRUSTED_PROXIES=172.18.0.0/16`; a bare-metal nginx talking to the process directly can name
-`127.0.0.1`. OpenWA logs a one-time warning at the first proxied request when the header is present
+`127.0.0.1`. CodeWA logs a one-time warning at the first proxied request when the header is present
 but the list is empty.
 
 **Q: How to run behind Traefik / Coolify?**
 
-Traefik forwards WebSocket upgrades automatically, so OpenWA's single-port Socket.IO channel works with a normal HTTP router. Two things keep a public deployment stable:
+Traefik forwards WebSocket upgrades automatically, so CodeWA's single-port Socket.IO channel works with a normal HTTP router. Two things keep a public deployment stable:
 
-**1. Let Traefik reach the container over the Docker network — don't _also_ publish the host port.** This is the most common cause of intermittent `504`s on Coolify/Traefik. If OpenWA publishes its port to the host (`ports: ["2785:2785"]`) **and** Traefik also routes to it, every request additionally traverses Docker's userland `docker-proxy`. OpenWA holds a long-lived Socket.IO connection per client (HTTP long-poll → WebSocket upgrade), so those held-open connections accumulate across both hops and gradually exhaust the connection pool to the single upstream — the Dashboard, API, and real-time channel then `504` together "after some time", while `curl http://localhost:2785/api/health/ready` keeps returning `200`. Front it with Traefik on a shared network and **expose** the port internally instead of **publishing** it:
+**1. Let Traefik reach the container over the Docker network — don't _also_ publish the host port.** This is the most common cause of intermittent `504`s on Coolify/Traefik. If CodeWA publishes its port to the host (`ports: ["2785:2785"]`) **and** Traefik also routes to it, every request additionally traverses Docker's userland `docker-proxy`. CodeWA holds a long-lived Socket.IO connection per client (HTTP long-poll → WebSocket upgrade), so those held-open connections accumulate across both hops and gradually exhaust the connection pool to the single upstream — the Dashboard, API, and real-time channel then `504` together "after some time", while `curl http://localhost:2785/api/health/ready` keeps returning `200`. Front it with Traefik on a shared network and **expose** the port internally instead of **publishing** it:
 
 ```yaml
 services:
@@ -1659,7 +1659,7 @@ entryPoints:
         idleTimeout: 600s
 ```
 
-Remember OpenWA is **single-port**: the Dashboard, REST API, and Socket.IO all share `:2785` behind one router, so a choked upstream takes all three down at once. A Dashboard stuck on "Connecting…" while `localhost` is healthy is the proxy hop, not the app.
+Remember CodeWA is **single-port**: the Dashboard, REST API, and Socket.IO all share `:2785` behind one router, so a choked upstream takes all three down at once. A Dashboard stuck on "Connecting…" while `localhost` is healthy is the proxy hop, not the app.
 
 **Q: How to backup sessions automatically?**
 
@@ -1683,13 +1683,13 @@ retention/encryption to completed archives externally; see the [backup and resto
 
 **Q: Why is disk usage growing rapidly, and why didn't SQLite shrink after enabling retention?**
 
-> A: By default `MESSAGE_RETENTION_DAYS=0` (keep forever) and `MESSAGE_INLINE_MEDIA=inline` (downloaded media stored inline as base64 at ~4/3 of file size, up to `MEDIA_DOWNLOAD_MAX_BYTES` = 50 MiB, or ~67 MiB per max-size file). On media-heavy accounts this can fill the default Helm `10Gi` PVC (`persistence.size: 10Gi`) or Compose volume rapidly (OpenWA logs an advisory warning at boot when retention is `0` while downloads are enabled).
+> A: By default `MESSAGE_RETENTION_DAYS=0` (keep forever) and `MESSAGE_INLINE_MEDIA=inline` (downloaded media stored inline as base64 at ~4/3 of file size, up to `MEDIA_DOWNLOAD_MAX_BYTES` = 50 MiB, or ~67 MiB per max-size file). On media-heavy accounts this can fill the default Helm `10Gi` PVC (`persistence.size: 10Gi`) or Compose volume rapidly (CodeWA logs an advisory warning at boot when retention is `0` while downloads are enabled).
 >
 > - Set `MESSAGE_RETENTION_DAYS` (e.g. `30` or `90`), or disable downloads with `MEDIA_DOWNLOAD_ENABLED=false` for text-only storage (~1 KB/message).
 > - To offload media to `STORAGE_TYPE` (`local` or `s3`), set both `CHAT_MEDIA_ARCHIVE_ENABLED=true` and `MESSAGE_INLINE_MEDIA=archive` (plus `CHAT_MEDIA_ARCHIVE_TTL_DAYS` to expire archive files). Note the archive-mode caveats: `CHAT_MEDIA_ARCHIVE_MAX_BYTES` defaults to `25 MiB` vs `MEDIA_DOWNLOAD_MAX_BYTES` `50 MiB` (25-50 MiB files stay inline unless raised), and `CHAT_MEDIA_ARCHIVE_OUTBOUND` defaults to `false`.
-> - **SQLite `VACUUM`:** OpenWA does not run automatic `VACUUM` after retention pruning or deletes. SQLite reuses freed pages internally; stop OpenWA and run `sqlite3 ./data/openwa.sqlite "VACUUM;"` offline to shrink the file on disk (see [Disk Space Low](./11-operational-runbooks.md#runbook-disk-space-low)).
+> - **SQLite `VACUUM`:** CodeWA does not run automatic `VACUUM` after retention pruning or deletes. SQLite reuses freed pages internally; stop CodeWA and run `sqlite3 ./data/openwa.sqlite "VACUUM;"` offline to shrink the file on disk (see [Disk Space Low](./11-operational-runbooks.md#runbook-disk-space-low)).
 
-**Q: Why did my linked sessions stay `disconnected` after restarting OpenWA?**
+**Q: Why did my linked sessions stay `disconnected` after restarting CodeWA?**
 
 > A: `AUTO_START_SESSIONS` defaults to `false` in the gateway runtime, production `docker-compose.yml`, and the Helm chart (only `docker-compose.dev.yml` defaults an unset value to `true` for local development). On a single-instance deployment, set `AUTO_START_SESSIONS=true` so previously linked sessions reconnect automatically on boot, or start each session explicitly via `POST /api/sessions/{sessionId}/start`. Sessions stopped with `POST /stop` or `POST /force-kill`, or logged out, stay disconnected until started explicitly. In multi-replica HA, auto-start only boots sessions whose WhatsApp credentials live on the local pod's volume.
 
@@ -1826,7 +1826,7 @@ When creating GitHub issue, include:
 ````markdown
 ## Environment
 
-- OpenWA version: x.x.x
+- CodeWA version: x.x.x
 - Docker version: x.x.x
 - OS: Ubuntu 22.04 / macOS / Windows
 - Database: SQLite / PostgreSQL

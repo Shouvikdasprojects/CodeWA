@@ -1,12 +1,12 @@
-# Grafana Dashboard: OpenWA Overview
+# Grafana Dashboard: CodeWA Overview
 
-A ready-made Grafana dashboard for the Prometheus metrics OpenWA serves at `GET /api/metrics`. One page covers instance health, sessions, messages, webhooks and queues, HTTP traffic and process health.
+A ready-made Grafana dashboard for the Prometheus metrics CodeWA serves at `GET /api/metrics`. One page covers instance health, sessions, messages, webhooks and queues, HTTP traffic and process health.
 
-Built for Grafana 10 and tested on Grafana 10.1.0 with Prometheus 2.47.0 against OpenWA 0.34.0. Newer Grafana versions import older dashboard schemas, but they have not been tried here.
+Built for Grafana 10 and tested on Grafana 10.1.0 with Prometheus 2.47.0 against CodeWA 0.34.0. Newer Grafana versions import older dashboard schemas, but they have not been tried here.
 
 ## Prerequisites
 
-1. **OpenWA with `METRICS_TOKEN` set.** The endpoint answers `404` until it is, and `401` to a scrape without the bearer token. The metric list, the token rules and a complete Prometheus scrape configuration are in [DevOps & Infrastructure](../../10-devops-infrastructure.md).
+1. **CodeWA with `METRICS_TOKEN` set.** The endpoint answers `404` until it is, and `401` to a scrape without the bearer token. The metric list, the token rules and a complete Prometheus scrape configuration are in [DevOps & Infrastructure](../../10-devops-infrastructure.md).
 2. **A Prometheus that scrapes it**, with `metrics_path: /api/metrics` and the token as a bearer credential. With the Prometheus Operator, the Helm chart's `serviceMonitor` value does this.
 3. **A Prometheus data source in Grafana.**
 
@@ -48,7 +48,7 @@ No data source uid needs editing: the **Data source** variable at the top of the
 
 ## Reading the panels
 
-- **Scrape targets down uses `up`, not `openwa_up`.** `openwa_up` is always `1` when it is scraped, so a dead process is only visible through the scrape itself. With **All** selected the panel counts every scrape job of the Prometheus server, not only OpenWA; choose the OpenWA job in the **Job** variable to count only its targets. A target that was never scraped successfully still counts, because `up` has a series for it.
+- **Scrape targets down uses `up`, not `openwa_up`.** `openwa_up` is always `1` when it is scraped, so a dead process is only visible through the scrape itself. With **All** selected the panel counts every scrape job of the Prometheus server, not only CodeWA; choose the CodeWA job in the **Job** variable to count only its targets. A target that was never scraped successfully still counts, because `up` has a series for it.
 - **Database and Redis series are the same on every replica, so those panels take the `max`.** Sessions, stored messages and queue jobs are read from the shared database or Redis; summing them across replicas would multiply the real value. Counters that belong to one process (webhook failures, reconnects, rejections, restricted sessions) are summed.
 - **`openwa_messages_total` and `openwa_messages_failed_total` are gauges** of the rows currently stored, despite the `_total` suffix. Retention and deletes lower them, so the Messages panels show a level, not a send rate. For traffic, use the HTTP section.
 - **Some panels are empty by design.** _Queue jobs by state_ needs Redis and the queue enabled. _Send pacing refusals_ needs `SEND_PACING_ENABLED=true` or quiet hours and only gets a series once a send has been refused.
@@ -58,4 +58,4 @@ No data source uid needs editing: the **Data source** variable at the top of the
 
 ## Keeping it in sync
 
-`src/common/docs-grafana-dashboard.spec.ts` (part of `npm run test:docs`) reads every query in the dashboard and checks it against the series `MetricsService` emits. Run it after you rename or add a metric, or after you edit the dashboard in Grafana and export it again. It rejects a series OpenWA does not emit, `rate()` over a gauge, and a data source uid pinned to your Grafana, so keep the **Data source** variable when you export.
+`src/common/docs-grafana-dashboard.spec.ts` (part of `npm run test:docs`) reads every query in the dashboard and checks it against the series `MetricsService` emits. Run it after you rename or add a metric, or after you edit the dashboard in Grafana and export it again. It rejects a series CodeWA does not emit, `rate()` over a gauge, and a data source uid pinned to your Grafana, so keep the **Data source** variable when you export.

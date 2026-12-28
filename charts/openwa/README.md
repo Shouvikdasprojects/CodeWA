@@ -1,6 +1,6 @@
 # openwa
 
-Helm chart for [OpenWA](https://github.com/Shouvikdasprojects/CodeWA) — WhatsApp API.
+Helm chart for [CodeWA](https://github.com/Shouvikdasprojects/CodeWA) — WhatsApp API.
 
 > **Single-replica default, opt-in multi-replica HA.** Single-node installs default to
 > `replicaCount: 1` with SQLite. To run `replicaCount > 1`, configure shared PostgreSQL for
@@ -50,7 +50,7 @@ Or bring your own Secret: `--set existingSecret=my-openwa-secret`.
 The container port is fixed at 2785; do not set PORT in env (probes and the
 Service targetPort are pinned to it) — service.port changes the Service port.
 
-Since OpenWA 0.41.0, `helm upgrade` refuses keys the chart does not know under `image`, `service`,
+Since CodeWA 0.41.0, `helm upgrade` refuses keys the chart does not know under `image`, `service`,
 `persistence`, `storage`, `startupProbe`, `podDisruptionBudget` and `networkPolicy`, which earlier
 charts ignored. Remove the keys the error names: they never had an effect.
 

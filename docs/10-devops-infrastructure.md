@@ -9,7 +9,7 @@
 
 ## 10.1 Infrastructure Overview
 
-OpenWA defaults to a **single-replica** deployment (`replicas: 1` on SQLite) and supports opt-in
+CodeWA defaults to a **single-replica** deployment (`replicas: 1` on SQLite) and supports opt-in
 multi-replica HA via a Kubernetes StatefulSet (one replica per PVC, backed by shared PostgreSQL for
 both `data` and `main`, Redis, and `SESSION_PROXY_SECRET`; see §10.2 and
 [13 - Horizontal Scaling Guide](./13-horizontal-scaling.md)). The repo has no staging/production
@@ -28,7 +28,7 @@ flowchart TB
 
     subgraph Deployment["Deployment (single server)"]
         PROXY[Reverse Proxy]
-        PROXY --> APP[OpenWA - one instance]
+        PROXY --> APP[CodeWA - one instance]
         APP --> DB[(PostgreSQL or SQLite)]
         APP --> REDIS[(Redis - optional)]
         APP --> VOL["Data volume (/app/data)"]
@@ -337,7 +337,7 @@ weekly on Thursdays at 04:00 UTC) across `javascript-typescript`, `go`, `python`
 flowchart TB
     subgraph Server["Single Server"]
         NGINX[Nginx Reverse Proxy]
-        NGINX --> APP[OpenWA App]
+        NGINX --> APP[CodeWA App]
         APP --> PG[(PostgreSQL)]
         APP --> RD[(Redis)]
         APP --> FS[File Storage]
@@ -348,8 +348,8 @@ flowchart TB
 
 ### Multi-Server Deployment
 
-> **Opt-in multi-replica HA (single-replica default).** OpenWA defaults to `replicaCount: 1` on
-> SQLite. Running multiple `OpenWA` replicas is supported when every replica uses its own
+> **Opt-in multi-replica HA (single-replica default).** CodeWA defaults to `replicaCount: 1` on
+> SQLite. Running multiple `CodeWA` replicas is supported when every replica uses its own
 > persistent volume (such as a Kubernetes StatefulSet PVC), shares PostgreSQL for both `data` and
 > `main` (`DATABASE_TYPE=postgres`, `MAIN_DATABASE_TYPE=postgres`), enables Redis
 > (`REDIS_ENABLED=true`), and sets a shared `SESSION_PROXY_SECRET`, `API_KEY_PEPPER`, and per-node
@@ -367,9 +367,9 @@ flowchart TB
     end
 
     subgraph AppServers["Application Servers"]
-        APP1[OpenWA 1]
-        APP2[OpenWA 2]
-        APP3[OpenWA N]
+        APP1[CodeWA 1]
+        APP2[CodeWA 2]
+        APP3[CodeWA N]
     end
 
     subgraph DataLayer["Data Layer"]
@@ -442,9 +442,9 @@ LOG_FORMAT=json
 #   between 25 MiB and 50 MiB remain inline unless CHAT_MEDIA_ARCHIVE_MAX_BYTES is raised.
 # - CHAT_MEDIA_ARCHIVE_OUTBOUND defaults to false (sent media stay inline only unless enabled).
 # - MESSAGE_RETENTION_DAYS defaults to 0 (keep forever) and CHAT_MEDIA_ARCHIVE_TTL_DAYS defaults
-#   to 0 (keep archive files forever); OpenWA logs a boot warning when retention is 0 and
+#   to 0 (keep archive files forever); CodeWA logs a boot warning when retention is 0 and
 #   MEDIA_DOWNLOAD_ENABLED is not false.
-# - SQLite does not run automatic VACUUM after retention pruning (stop OpenWA and run VACUUM manually
+# - SQLite does not run automatic VACUUM after retention pruning (stop CodeWA and run VACUUM manually
 #   to shrink openwa.sqlite on disk).
 # On S3 every key sits under the S3_KEY_PREFIX root (default media/, so media/chat-media/...).
 # While S3 has not been reachable since boot, or its credentials are missing, files go to
@@ -842,7 +842,7 @@ scrape_configs:
 
 ### Alert Rules
 
-These rules use the metric names OpenWA actually exports (`openwa_*`). The memory rule below uses a
+These rules use the metric names CodeWA actually exports (`openwa_*`). The memory rule below uses a
 node-exporter metric — an **external** exporter, not the app — and is kept as a host-level example.
 
 ```yaml
@@ -857,8 +857,8 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: 'OpenWA service is down'
-          description: 'The OpenWA application is not responding'
+          summary: 'CodeWA service is down'
+          description: 'The CodeWA application is not responding'
 
       # Session(s) disconnected
       - alert: SessionDisconnected
@@ -887,10 +887,10 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: 'High OpenWA process memory'
+          summary: 'High CodeWA process memory'
           description: 'RSS is {{ $value | humanize1024 }}B'
 
-      # Host memory pressure — EXTERNAL (node-exporter), not exported by OpenWA
+      # Host memory pressure — EXTERNAL (node-exporter), not exported by CodeWA
       - alert: HighHostMemoryUsage
         expr: |
           (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes)
@@ -1000,7 +1000,7 @@ The readiness route is public and exempt from the throttler, so a flood of calle
 
 ### Prometheus Metrics Implementation
 
-The metrics surface is small, so OpenWA emits Prometheus text exposition format (v0.0.4) **by hand** —
+The metrics surface is small, so CodeWA emits Prometheus text exposition format (v0.0.4) **by hand** —
 there is **no `prom-client` dependency** and **no `collectDefaultMetrics`**. `MetricsService` reads an
 aggregate overview from `StatsService` plus `process.memoryUsage()`, memoizes the rendered text for a
 short TTL (~5s, so back-to-back scrapes don't repeat the DB scan), and exposes it at
@@ -1092,7 +1092,7 @@ export class MetricsService {
 | `http_request_duration_seconds`              | histogram | `method`, `route`                   | HTTP request duration (`_bucket` / `_sum` / `_count`)                                                                                                                                              |
 
 The last two are deliberately **unprefixed** so a generic RED dashboard or alert rule matches them
-without knowing anything about OpenWA. They come from `src/common/metrics/request-metrics.ts`, which
+without knowing anything about CodeWA. They come from `src/common/metrics/request-metrics.ts`, which
 `render()` splices into the same output.
 
 A ready-made Grafana dashboard for these series is in [`examples/grafana/`](./examples/grafana/README.md).
@@ -1191,7 +1191,7 @@ as an array of its values.
 
 The same logger is installed as Nest's framework logger, so framework lines (route mapping, unhandled
 exception stacks from the exception handler) follow `LOG_LEVEL` and `LOG_FORMAT` and carry the
-request id like every other line; they are tagged `[OpenWA]` in pretty output, not `[Nest]`.
+request id like every other line; they are tagged `[CodeWA]` in pretty output, not `[Nest]`.
 
 There is no in-app Loki transport: in the stack above, logs reach Loki because **promtail** scrapes
 the container's stdout and stderr from `/var/lib/docker/containers`.
@@ -1218,7 +1218,7 @@ export class MessageService {
 
 ### Key Metrics to Monitor
 
-These are the metrics OpenWA actually exports at `GET /api/metrics`:
+These are the metrics CodeWA actually exports at `GET /api/metrics`:
 
 | Category     | Metric                                        | Description                                             | Alert Idea                       |
 | ------------ | --------------------------------------------- | ------------------------------------------------------- | -------------------------------- |
@@ -1236,7 +1236,7 @@ These are the metrics OpenWA actually exports at `GET /api/metrics`:
 > This table is a starting subset. The HTTP (`http_requests_total`, `http_request_duration_seconds`),
 > webhook (`openwa_webhook_delivery_failures_total`), queue (`openwa_queue_jobs`) and event-loop
 > (`openwa_event_loop_delay_*`) series are in the complete list under **Exported metric names** above.
-> OpenWA does **not** expose Node default (`nodejs_*`) metrics or host/container CPU and memory
+> CodeWA does **not** expose Node default (`nodejs_*`) metrics or host/container CPU and memory
 > signals; scrape cAdvisor (`container_*`) or node-exporter (`node_*`) for those. `up` is recorded by
 > Prometheus itself for every scrape target.
 
@@ -1302,7 +1302,7 @@ before restoring; PostgreSQL dumps still require the explicit `psql` step descri
 
 ### Vertical Scaling
 
-OpenWA scales **vertically** — add CPU/RAM to a single instance. The table below is **unbenchmarked
+CodeWA scales **vertically** — add CPU/RAM to a single instance. The table below is **unbenchmarked
 starting guidance**, not measured figures; actual usage depends heavily on engine choice
 (whatsapp-web.js spawns a Chromium per session; Baileys is far lighter), message volume, and media.
 Size up from your own monitoring.
@@ -1316,7 +1316,7 @@ Size up from your own monitoring.
 
 ### Horizontal Scaling
 
-**Opt-in multi-replica HA (single-replica default).** OpenWA defaults to `replicaCount: 1` on
+**Opt-in multi-replica HA (single-replica default).** CodeWA defaults to `replicaCount: 1` on
 SQLite. Multi-replica horizontal scaling is supported on a Kubernetes StatefulSet where each pod
 mounts its own PVC for `/app/data` (never mount a shared LocalAuth/Baileys volume across replicas)
 and every replica shares PostgreSQL for both `data` and `main` (`DATABASE_TYPE=postgres`,

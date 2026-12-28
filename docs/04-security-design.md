@@ -212,7 +212,7 @@ the administrator, so its host is deliberately not checked against internal addr
 private-network proxy sidecar works). The destinations of caller-supplied URLs fetched through it are
 still vetted by the SSRF guard. However, when `SESSION_PROXY_URL_FETCH=true` (the default) and the
 proxy uses `http://` or `https://`, the proxy resolves the target hostname itself rather than dialing
-OpenWA's pinned IP, leaving DNS rebinding and split-horizon internal DNS names reachable from the
+CodeWA's pinned IP, leaving DNS rebinding and split-horizon internal DNS names reachable from the
 proxy's network namespace. Deployments using an HTTP/HTTPS session proxy must configure proxy-side
 egress ACLs blocking loopback (`127.0.0.0/8`, `::1`), RFC 1918 private ranges (`10.0.0.0/8`,
 `172.16.0.0/12`, `192.168.0.0/16`), link-local and cloud metadata addresses (`169.254.0.0/16`
@@ -279,7 +279,7 @@ found where it was saved, or replaced. Try these in order. If every key stopped 
    `MAIN_DATABASE_HOST`, `MAIN_DATABASE_PORT`, `MAIN_DATABASE_USERNAME` and `MAIN_DATABASE_PASSWORD`,
    falling back to `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_USERNAME` and `DATABASE_PASSWORD` when
    unset; the database is `MAIN_DATABASE_NAME`, else `DATABASE_NAME` when `DATABASE_TYPE=postgres`,
-   else `openwa`; pass the password via `PGPASSWORD`; `psql` is in the OpenWA image; quote camelCase
+   else `openwa`; pass the password via `PGPASSWORD`; `psql` is in the CodeWA image; quote camelCase
    identifiers and schema-qualify `"api_keys"` when `MAIN_DATABASE_SCHEMA` / `POSTGRES_SCHEMA` is
    not `public`):
 
@@ -388,7 +388,7 @@ an `X-Forwarded-For` hop (`203.0.113.7:51000`, `[2001:db8::1]:443`) resolves to 
 
 ### In Transit
 
-OpenWA serves plain HTTP on its port; terminate **TLS at your reverse proxy / load balancer** (nginx, Traefik, Caddy) and expose the gateway only over HTTPS in production. The API key is bearer-equivalent and is sent on every request, so it must never traverse plaintext `http://` outside local development.
+CodeWA serves plain HTTP on its port; terminate **TLS at your reverse proxy / load balancer** (nginx, Traefik, Caddy) and expose the gateway only over HTTPS in production. The API key is bearer-equivalent and is sent on every request, so it must never traverse plaintext `http://` outside local development.
 
 Run directly on a host (without Docker), the gateway listens on every interface. When the reverse proxy runs on the same machine, set `BIND_HOST=127.0.0.1` so the plain HTTP port is not reachable from the network.
 
@@ -601,7 +601,7 @@ app.enableCors({
 
 ```mermaid
 sequenceDiagram
-    participant OW as OpenWA
+    participant OW as CodeWA
     participant WH as Webhook Endpoint
 
     OW->>OW: Create payload
@@ -615,7 +615,7 @@ sequenceDiagram
 ### Signature Verification
 
 ```typescript
-// OpenWA: Generate signature
+// CodeWA: Generate signature
 function signPayload(payload: object, secret: string): string {
   const hmac = crypto.createHmac('sha256', secret);
   hmac.update(JSON.stringify(payload));
@@ -823,7 +823,7 @@ flowchart TB
 
 > `API_MASTER_KEY` only seeds the first ADMIN key, and is read only while the key table is empty. Changing it later has no effect: the new value never authenticates and the seeded key stays valid. A value that is set must still be at least 32 characters and not a known default on every production boot, or the boot refuses to start; unset it after rotating. Rotate by minting a new ADMIN key with `POST /api/auth/api-keys` and revoking the seeded `Default Admin Key`.
 
-> There is no application `ENCRYPTION_KEY` — OpenWA does not encrypt data at rest (see §4.4). The rotation cadences above are operational recommendations, not enforced by the app.
+> There is no application `ENCRYPTION_KEY` — CodeWA does not encrypt data at rest (see §4.4). The rotation cadences above are operational recommendations, not enforced by the app.
 
 ### Environment Variables Security
 
@@ -840,7 +840,7 @@ docker secret create db_password ./secret.txt
 
 ### Docker Secrets
 
-> **Caveat:** the `*_FILE` convention shown below requires a secret-file reader in the app (see "Reading Secrets" below), which is **not currently implemented** — OpenWA reads secrets straight from environment variables. Until that helper exists, pass secrets as plain env vars (e.g. an `.env` file with restricted permissions) rather than `_FILE` paths.
+> **Caveat:** the `*_FILE` convention shown below requires a secret-file reader in the app (see "Reading Secrets" below), which is **not currently implemented** — CodeWA reads secrets straight from environment variables. Until that helper exists, pass secrets as plain env vars (e.g. an `.env` file with restricted permissions) rather than `_FILE` paths.
 
 ```yaml
 # Illustrative overlay — not the docker-compose.yml shipped in this repo
@@ -862,7 +862,7 @@ secrets:
 
 ### Reading Secrets in Application
 
-> **Not implemented as shown.** OpenWA does **not** read `<NAME>_FILE` Docker-secret files — there is no `getSecret()` helper today. Secrets come straight from `process.env`, layered at boot as `process.env` → `.env` → `data/.env.generated` (`override:false`, so a real environment value wins). The function below is a suggested pattern to add if you want Docker-secret `_FILE` support; as-is, `DATABASE_PASSWORD_FILE` is not consulted.
+> **Not implemented as shown.** CodeWA does **not** read `<NAME>_FILE` Docker-secret files — there is no `getSecret()` helper today. Secrets come straight from `process.env`, layered at boot as `process.env` → `.env` → `data/.env.generated` (`override:false`, so a real environment value wins). The function below is a suggested pattern to add if you want Docker-secret `_FILE` support; as-is, `DATABASE_PASSWORD_FILE` is not consulted.
 
 ```typescript
 // config/secrets.ts
@@ -891,7 +891,7 @@ const masterKey = getSecret('API_MASTER_KEY');
 
 ### Key Rotation Procedure
 
-> **Not applicable today.** OpenWA stores no encrypted-at-rest data (see §4.4), so there is no data-encryption key to rotate and no `rotateEncryptionKey()` in the codebase. The flow below is illustrative for if/when field-level encryption is added. To rotate the key seeded from `API_MASTER_KEY`, mint a new ADMIN key through the API-key endpoints (§4.2) and revoke the seeded one; editing the env var has no effect after first boot. Rotating `API_KEY_PEPPER` invalidates every existing key hash; see §4.4 for the recovery.
+> **Not applicable today.** CodeWA stores no encrypted-at-rest data (see §4.4), so there is no data-encryption key to rotate and no `rotateEncryptionKey()` in the codebase. The flow below is illustrative for if/when field-level encryption is added. To rotate the key seeded from `API_MASTER_KEY`, mint a new ADMIN key through the API-key endpoints (§4.2) and revoke the seeded one; editing the env var has no effect after first boot. Rotating `API_KEY_PEPPER` invalidates every existing key hash; see §4.4 for the recovery.
 
 ```mermaid
 flowchart TB
@@ -1114,7 +1114,7 @@ flowchart TB
 
 ### Emergency Contacts
 
-A template for an operator to fill in and keep outside the repository — OpenWA ships no
+A template for an operator to fill in and keep outside the repository — CodeWA ships no
 `config/incident-response.yml` and reads no such file. The only contact the project itself
 publishes is the vulnerability-reporting channel in [SECURITY.md](../SECURITY.md); the on-call,
 channel and status-page entries below are placeholders with no upstream default.

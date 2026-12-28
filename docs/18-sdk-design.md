@@ -1,10 +1,10 @@
 # 18 - SDK Design
 
-> This document describes SDK 0.21.0. The `quietHours` key of a session's config and the `reason` of an API error (`Reason` in Go, `getReason()` in PHP) require OpenWA 0.41.3 or later. The `Idempotency-Key` header on status posts and group creation requires OpenWA 0.40.0 or later. The optional `relink` parameter on `sessions.start` (`Sessions.Start` in Go) requires OpenWA 0.39.0 or later. The `chat.update` webhook event name requires OpenWA 0.37.0 or later. `messages.sendAlbum` (`send_album` in Python, `Messages.SendAlbum` in Go) requires OpenWA 0.34.0 or later. The `deniedPermissions` field of the `auth()` response (`DeniedPermissions` from `Auth.Validate` in Go) requires OpenWA 0.33.0 or later. The idempotency key on `messages.clickButton` (`click_button` in Python, `Messages.ClickButton` in Go) requires OpenWA 0.32.0 or later, and `SessionStatsOverview.memoryUsage` (`MemoryUsage` in Go) is optional and omitted for non-admin or session-scoped keys starting in OpenWA 0.32.0. The `phone` field of a chat summary requires OpenWA 0.31.0 or later. The `linkPreview` key of a session's config requires OpenWA 0.30.3 or later. `messages.receipts` (`Messages.Receipts` in Go) requires OpenWA 0.28.0 or later. `contacts.lid` (`Contacts.Lid` in Go) requires OpenWA 0.27.1 or later. `setMemberLabel` (`set_member_label` in Python, `SetMemberLabel` in Go), the search `match` option, and the `thumbnailUrl` and `thumbnailBase64` fields of `customLinkPreview` require OpenWA 0.27.0 or later. Send idempotency, webhook failure redrive, message-window filters, poll choices, last-message types, and the `event.response` webhook event name require OpenWA 0.25.0 or later. The `message.receipt` and `poll.vote` webhook event names require OpenWA 0.26.0 or later.
+> This document describes SDK 0.21.0. The `quietHours` key of a session's config and the `reason` of an API error (`Reason` in Go, `getReason()` in PHP) require CodeWA 0.41.3 or later. The `Idempotency-Key` header on status posts and group creation requires CodeWA 0.40.0 or later. The optional `relink` parameter on `sessions.start` (`Sessions.Start` in Go) requires CodeWA 0.39.0 or later. The `chat.update` webhook event name requires CodeWA 0.37.0 or later. `messages.sendAlbum` (`send_album` in Python, `Messages.SendAlbum` in Go) requires CodeWA 0.34.0 or later. The `deniedPermissions` field of the `auth()` response (`DeniedPermissions` from `Auth.Validate` in Go) requires CodeWA 0.33.0 or later. The idempotency key on `messages.clickButton` (`click_button` in Python, `Messages.ClickButton` in Go) requires CodeWA 0.32.0 or later, and `SessionStatsOverview.memoryUsage` (`MemoryUsage` in Go) is optional and omitted for non-admin or session-scoped keys starting in CodeWA 0.32.0. The `phone` field of a chat summary requires CodeWA 0.31.0 or later. The `linkPreview` key of a session's config requires CodeWA 0.30.3 or later. `messages.receipts` (`Messages.Receipts` in Go) requires CodeWA 0.28.0 or later. `contacts.lid` (`Contacts.Lid` in Go) requires CodeWA 0.27.1 or later. `setMemberLabel` (`set_member_label` in Python, `SetMemberLabel` in Go), the search `match` option, and the `thumbnailUrl` and `thumbnailBase64` fields of `customLinkPreview` require CodeWA 0.27.0 or later. Send idempotency, webhook failure redrive, message-window filters, poll choices, last-message types, and the `event.response` webhook event name require CodeWA 0.25.0 or later. The `message.receipt` and `poll.vote` webhook event names require CodeWA 0.26.0 or later.
 
 ## 18.1 Overview
 
-OpenWA ships five official, hand-written client libraries for the REST API. They are not generated from an OpenAPI spec — each is written directly against the real API surface (paths, request DTOs, response shapes) and **unit-tested with a mocked HTTP transport that asserts on the exact request path, method, and body**, so drift in what an SDK _sends_ is caught at test time rather than in production. That mechanism says nothing about what an SDK expects _back_; see §18.6 for how response shapes are held to the contract.
+CodeWA ships five official, hand-written client libraries for the REST API. They are not generated from an OpenAPI spec — each is written directly against the real API surface (paths, request DTOs, response shapes) and **unit-tested with a mocked HTTP transport that asserts on the exact request path, method, and body**, so drift in what an SDK _sends_ is caught at test time rather than in production. That mechanism says nothing about what an SDK expects _back_; see §18.6 for how response shapes are held to the contract.
 
 | Language                | Package                                                                                | Install                              | Notes                                                                            |
 | ----------------------- | -------------------------------------------------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------- |
@@ -14,11 +14,11 @@ OpenWA ships five official, hand-written client libraries for the REST API. They
 | Java                    | [`com.Shouvikdasprojects:openwa`](https://central.sonatype.com/artifact/com.Shouvikdasprojects/CodeWA) | Maven Central                        | Sync, `java.net.http`. See [`sdk/java/README.md`](../sdk/java/README.md).        |
 | Go                      | [`github.com/Shouvikdasprojects/CodeWA/sdk/go`](../sdk/go)                                     | `go get`                             | Stdlib-only, no third-party deps. See [`sdk/go/README.md`](../sdk/go/README.md). |
 
-> The import names differ from the dist names where the ecosystem requires it. Python installs `Shouvikdasprojects-openwa` but imports `openwa`; the client class is `OpenWAClient` in JS, Python and Java (package `com.Shouvikdasprojects.openwa`), `OpenWA\Client` in PHP, and `openwa.Client` in Go (module path `github.com/Shouvikdasprojects/CodeWA/sdk/go`, package `openwa`).
+> The import names differ from the dist names where the ecosystem requires it. Python installs `Shouvikdasprojects-openwa` but imports `openwa`; the client class is `OpenWAClient` in JS, Python and Java (package `com.Shouvikdasprojects.openwa`), `CodeWA\Client` in PHP, and `openwa.Client` in Go (module path `github.com/Shouvikdasprojects/CodeWA/sdk/go`, package `openwa`).
 
 ### Design Principles
 
-- **One client, fluent resources.** A single client object (`OpenWAClient` / `OpenWA\Client` / `openwa.Client`) exposes every resource as a property — `client.messages.sendText(...)`, `client.sessions.start(...)`. All five SDKs expose the **same** resource surface; only the language idioms differ (camelCase methods + objects in JS/PHP/Java, snake_case methods + dicts in Python, exported fields + structs in Go).
+- **One client, fluent resources.** A single client object (`OpenWAClient` / `CodeWA\Client` / `openwa.Client`) exposes every resource as a property — `client.messages.sendText(...)`, `client.sessions.start(...)`. All five SDKs expose the **same** resource surface; only the language idioms differ (camelCase methods + objects in JS/PHP/Java, snake_case methods + dicts in Python, exported fields + structs in Go).
 - **It is a request/response client, not an event SDK.** There is no WebSocket, EventEmitter, or `client.on(...)`. To receive inbound messages and acks, register a webhook (the `webhooks` resource) and host your own receiver, checking `X-OpenWA-Signature` with the SDK helper (`verifyWebhookSignature` in JavaScript, `verify_webhook_signature` in Python, `VerifyWebhookSignature` in Go, `WebhookSignature.verify` in Java, `WebhookSignature::verify` in PHP), or connect to the real-time Socket.IO API directly (see [API Specification §6.5](./06-api-specification.md)).
 - **Typed errors.** Non-2xx responses raise/throw a typed error mapped from the HTTP status (`401/403/404/409/429/501/503`), plus a timeout error — all `instanceof`/`catch`-checkable. See each language's Error Handling subsection. A Baileys throttle `503` on a send or a single write means nothing was sent or applied, and so does a send's `503` for a failed recipient lookup, a connection that closed before the message was written, or a media or preview image URL that could not be fetched through the session's proxy; each frees a keyed send's `Idempotency-Key`. A group settings update with several fields applies them one at a time, so a `503` on a later field leaves the earlier ones applied and lists them after `already applied:` in its message: re-read the settings before retrying, or send one field per request.
 - **Injectable transport.** The HTTP layer is replaceable (`fetch` in JS, an `httpx` transport in Python, a Guzzle client in PHP, `WithHTTPClient`, `WithTransport` and `WithMiddleware` in Go, an `HttpTransport` in Java) — the extension point for retry/observability middleware and for testing without the network.
@@ -92,7 +92,7 @@ async function main() {
   // Send a text message.
   const result = await client.messages.sendText(session.id, {
     chatId: '628123456789@c.us',
-    text: 'Hello from the OpenWA SDK!',
+    text: 'Hello from the CodeWA SDK!',
   });
 
   console.log(result.messageId); // -> the WhatsApp message id
@@ -115,7 +115,7 @@ The constructor takes a single `OpenWAClientOptions` object. `baseUrl` and `apiK
 
 | Option           | Type                     | Required | Default            | Description                                                                                                                                                                                                                             |
 | ---------------- | ------------------------ | -------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `baseUrl`        | `string`                 | yes      | —                  | Base URL of the OpenWA API, e.g. `http://localhost:2785`. Surrounding whitespace and trailing slashes are trimmed; a path prefix (e.g. `https://host/v1`) is preserved. Unparseable or hostless values throw without repeating the URL. |
+| `baseUrl`        | `string`                 | yes      | —                  | Base URL of the CodeWA API, e.g. `http://localhost:2785`. Surrounding whitespace and trailing slashes are trimmed; a path prefix (e.g. `https://host/v1`) is preserved. Unparseable or hostless values throw without repeating the URL. |
 | `apiKey`         | `string`                 | yes      | —                  | API key sent as the `X-API-Key` header on every request. Surrounding whitespace is trimmed; a control or non-ASCII character is refused when the client is built.                                                                       |
 | `timeoutMs`      | `number`                 | no       | `30000`            | Per-request timeout in milliseconds; `0` or `Infinity` turns it off, and a value that is not a non-negative number throws a `TypeError`. Overridable per call via `RequestOptions.timeoutMs` on the raw `request()` method.             |
 | `defaultHeaders` | `Record<string, string>` | no       | `{}`               | Headers merged onto every request. The `Content-Type: application/json` and `X-API-Key` headers always take precedence. A value with a control or non-Latin-1 character is refused when the client is built, naming the header.         |
@@ -469,7 +469,7 @@ client.sessions.start(session["id"])
 # Send a text message
 result = client.messages.send_text(session["id"], {
     "chatId": "628123456789@c.us",
-    "text": "Hello from the OpenWA Python SDK!",
+    "text": "Hello from the CodeWA Python SDK!",
 })
 print(result["messageId"])
 
@@ -807,7 +807,7 @@ except OpenWAApiError as e:
 
 ## 18.4 PHP SDK
 
-The PHP SDK is a hand-written, synchronous client built on Guzzle 7.9+ or 8. It mirrors the full user-facing API surface: every resource method maps to one REST endpoint, request/response payloads are plain associative arrays, and non-2xx responses are translated into a typed `OpenWA*Exception` hierarchy.
+The PHP SDK is a hand-written, synchronous client built on Guzzle 7.9+ or 8. It mirrors the full user-facing API surface: every resource method maps to one REST endpoint, request/response payloads are plain associative arrays, and non-2xx responses are translated into a typed `CodeWA*Exception` hierarchy.
 
 ### Installation
 
@@ -819,7 +819,7 @@ Requirements:
 
 - **PHP 8.1+** (`declare(strict_types=1)` throughout; typed properties, `match`).
 - **Guzzle 7.9+ or 8** (`guzzlehttp/guzzle: ^7.9 || ^8.0`).
-- PSR-4 autoloaded under the `OpenWA\` namespace (`"OpenWA\\": "src/"`).
+- PSR-4 autoloaded under the `CodeWA\` namespace (`"CodeWA\\": "src/"`).
 
 ### Quick Start
 
@@ -827,7 +827,7 @@ Requirements:
 <?php
 require 'vendor/autoload.php';
 
-use OpenWA\Client;
+use CodeWA\Client;
 
 $client = new Client([
     'baseUrl' => 'http://localhost:2785',
@@ -843,13 +843,13 @@ $client->sessions->start($session['id']);
 // then wait for status 'ready'. An unlinked session answers the send with 409.
 $result = $client->messages->sendText($session['id'], [
     'chatId' => '628123456789@c.us',
-    'text'   => 'Hello from the OpenWA PHP SDK!',
+    'text'   => 'Hello from the CodeWA PHP SDK!',
 ]);
 
 echo $result['messageId'];
 ```
 
-The entry class is `OpenWA\Client`. It validates that `baseUrl` (an absolute URL with a host) and `apiKey` are present (throwing `OpenWAException` without repeating the value otherwise), constructs the shared HTTP transport, and exposes each resource as a public property: `$client->sessions`, `$client->messages`, `$client->search`, `$client->contacts`, `$client->groups`, `$client->webhooks`, `$client->chats`, `$client->status`, `$client->health`, `$client->labels`, `$client->channels`, `$client->catalog`, `$client->templates`, `$client->profile`, `$client->calls`, `$client->media`.
+The entry class is `CodeWA\Client`. It validates that `baseUrl` (an absolute URL with a host) and `apiKey` are present (throwing `OpenWAException` without repeating the value otherwise), constructs the shared HTTP transport, and exposes each resource as a public property: `$client->sessions`, `$client->messages`, `$client->search`, `$client->contacts`, `$client->groups`, `$client->webhooks`, `$client->chats`, `$client->status`, `$client->health`, `$client->labels`, `$client->channels`, `$client->catalog`, `$client->templates`, `$client->profile`, `$client->calls`, `$client->media`.
 
 Two escape hatches sit on the client itself:
 
@@ -871,7 +871,7 @@ The constructor takes a single associative `$config` array:
 | `defaultHeaders`    | `array<string,scalar\|list>`   | `[]`             | Extra headers applied on every request, **under** the SDK's auth/JSON headers (which always win). A name must be an HTTP token; a value is text, a scalar or `null` (sent as text) or a non-empty list of those, without a control or non-ASCII character. |
 | `allowInsecureHttp` | `bool`                         | `false`          | Skip the `error_log()` warning written for an `http://` `baseUrl` whose host is not localhost (e.g. a private Docker network or a TLS-terminating proxy).                                                                                                  |
 
-Missing, unparseable, or hostless `baseUrl` (refused without repeating the URL), missing `apiKey`, a key or default header value with a control or non-ASCII character, or a default header name that is not an HTTP token throws `OpenWA\Exceptions\OpenWAException` from the constructor. So does an empty list as a header value, by header name, because Guzzle 8 cannot represent a header with zero values; use `''` for an empty value.
+Missing, unparseable, or hostless `baseUrl` (refused without repeating the URL), missing `apiKey`, a key or default header value with a control or non-ASCII character, or a default header name that is not an HTTP token throws `CodeWA\Exceptions\OpenWAException` from the constructor. So does an empty list as a header value, by header name, because Guzzle 8 cannot represent a header with zero values; use `''` for an empty value.
 
 ### Resources & Methods
 
@@ -1107,7 +1107,7 @@ All payloads are associative arrays; all listed methods are synchronous and retu
 
 ### Error Handling
 
-All exceptions the SDK raises itself live in `OpenWA\Exceptions` and descend from `OpenWAException` (which extends PHP's `\Exception`). A transport failure that is not a timeout (a refused connection, a reset, a TLS verification failure) surfaces as one of Guzzle's own `GuzzleHttp\Exception\TransferException` subclasses and an invalid argument as `InvalidArgumentException`, so a catch-all names those as well. The subclass depends on the Guzzle major (a reset is a `RequestException` on Guzzle 7 and a `NetworkException`, which is not a `RequestException`, on Guzzle 8), so catch `TransferException` rather than a subclass. A body that ends before the `Content-Length` it declares is such a failure too: cURL and Guzzle 8 raise their own, and the SDK raises a `RequestException` on Guzzle 7's stream handler, which returns the short body as if it were whole. That handler still returns two cut bodies without an error, because neither carries a length to compare with: a chunked body (the gateway sends a `Content-Length` with media whenever the store reports a size) and a compressed body the application asked for with its own `Accept-Encoding` header. On Guzzle 7's stream handler (a host without `ext-curl`) a `timeout` of `0` still leaves PHP's `default_socket_timeout` before the response headers, and that wait ends with such a failure too, not an `OpenWATimeoutException` (see the [PHP README](../sdk/php/README.md)). That handler also bounds each wait rather than the whole call: a silence in the body can last up to about twice the `timeout` before it is cut off, and a body that keeps trickling bytes is not cut off at all, while cURL and Guzzle 8's stream handler bound the whole call. Any non-2xx response is raised as an `OpenWAApiException`; the static `classify()` factory picks the most specific subclass by status code. An `OpenWAApiException` carries the HTTP status (`getStatus(): int`), the parsed error body (`getBody(): mixed`), and the NestJS `error` kind when present (`getErrorKind(): ?string`), plus the body's `code` (`getErrorCode(): ?string`), its `reason`, the rule behind a send pacing refusal (`getReason(): ?string`), the retry delay in seconds from the body's `retryAfterSeconds` or the `Retry-After` header (`getRetryAfterSeconds(): ?int`) and the response headers (`getHeaders(): array`).
+All exceptions the SDK raises itself live in `CodeWA\Exceptions` and descend from `OpenWAException` (which extends PHP's `\Exception`). A transport failure that is not a timeout (a refused connection, a reset, a TLS verification failure) surfaces as one of Guzzle's own `GuzzleHttp\Exception\TransferException` subclasses and an invalid argument as `InvalidArgumentException`, so a catch-all names those as well. The subclass depends on the Guzzle major (a reset is a `RequestException` on Guzzle 7 and a `NetworkException`, which is not a `RequestException`, on Guzzle 8), so catch `TransferException` rather than a subclass. A body that ends before the `Content-Length` it declares is such a failure too: cURL and Guzzle 8 raise their own, and the SDK raises a `RequestException` on Guzzle 7's stream handler, which returns the short body as if it were whole. That handler still returns two cut bodies without an error, because neither carries a length to compare with: a chunked body (the gateway sends a `Content-Length` with media whenever the store reports a size) and a compressed body the application asked for with its own `Accept-Encoding` header. On Guzzle 7's stream handler (a host without `ext-curl`) a `timeout` of `0` still leaves PHP's `default_socket_timeout` before the response headers, and that wait ends with such a failure too, not an `OpenWATimeoutException` (see the [PHP README](../sdk/php/README.md)). That handler also bounds each wait rather than the whole call: a silence in the body can last up to about twice the `timeout` before it is cut off, and a body that keeps trickling bytes is not cut off at all, while cURL and Guzzle 8's stream handler bound the whole call. Any non-2xx response is raised as an `OpenWAApiException`; the static `classify()` factory picks the most specific subclass by status code. An `OpenWAApiException` carries the HTTP status (`getStatus(): int`), the parsed error body (`getBody(): mixed`), and the NestJS `error` kind when present (`getErrorKind(): ?string`), plus the body's `code` (`getErrorCode(): ?string`), its `reason`, the rule behind a send pacing refusal (`getReason(): ?string`), the retry delay in seconds from the body's `retryAfterSeconds` or the `Retry-After` header (`getRetryAfterSeconds(): ?int`) and the response headers (`getHeaders(): array`).
 
 When a transport error's text or request holds a URL credential or query, the SDK raises a redacted copy instead, of the same class where it can (in Go, for PHP's `ConnectException` subclasses, for a Python class that cannot be built from a message, and for a JavaScript class with getters or setters, of a base type); the cause chain is kept unless it holds such a URL too. In JavaScript, cause chains deeper than 16 levels are truncated.
 
@@ -1126,11 +1126,11 @@ When a transport error's text or request holds a URL credential or query, the SD
 
 ```php
 <?php
-use OpenWA\Client;
-use OpenWA\Exceptions\OpenWAConflictException;
-use OpenWA\Exceptions\OpenWARateLimitException;
-use OpenWA\Exceptions\OpenWATimeoutException;
-use OpenWA\Exceptions\OpenWAApiException;
+use CodeWA\Client;
+use CodeWA\Exceptions\OpenWAConflictException;
+use CodeWA\Exceptions\OpenWARateLimitException;
+use CodeWA\Exceptions\OpenWATimeoutException;
+use CodeWA\Exceptions\OpenWAApiException;
 
 try {
     $result = $client->messages->sendText($sessionId, [
@@ -1162,11 +1162,11 @@ try {
 - **No automatic retries.** A failed request throws immediately; wrap calls in your own backoff if you need retries (notably for `429`). The injectable `httpClient` is the extension point for retry/observability middleware.
 - **Empty/204 response handling depends on the method.** The HTTP executor and raw `request()` return `null` for a `204` or empty body. Methods with `?? []`, such as `contacts->list` and `messages->pin`, coalesce this to `[]`; `messages->list` returns `{ messages: [], total: 0 }` and `catalog->products` returns `{ products: [], pagination: [] }`. The nullable `catalog->info`, `catalog->product` and `chats->getPresence` methods return `null`, and `void` methods return nothing. Other JSON methods with a non-nullable `array` return type, including single-item gets and sends, require a response body: an empty response raises `TypeError`. The gateway supplies a body for those routes.
 - **Testing without the network.** Inject a Guzzle client built on a `GuzzleHttp\Handler\MockHandler` via the `httpClient` config key — no global state, no live calls. The shipped test suite asserts on the exact path, method, and body.
-- **PSR-4 autoloading.** Everything lives under the `OpenWA\` namespace mapped to `src/`; `composer require Shouvikdasprojects/CodeWA` wires up the autoloader.
+- **PSR-4 autoloading.** Everything lives under the `CodeWA\` namespace mapped to `src/`; `composer require Shouvikdasprojects/CodeWA` wires up the autoloader.
 
 ## 18.5 n8n Community Node
 
-OpenWA's n8n integration is **not** part of these SDK packages. It is a separate community node maintained in its own repository, which speaks the same REST + webhook contract documented in [API Specification](./06-api-specification.md):
+CodeWA's n8n integration is **not** part of these SDK packages. It is a separate community node maintained in its own repository, which speaks the same REST + webhook contract documented in [API Specification](./06-api-specification.md):
 
 - An **action/HTTP** path that calls the REST endpoints (e.g. `POST /api/sessions/:id/messages/send-text`) with the `X-API-Key` header.
 - A **trigger** path that registers a webhook (the `webhooks` resource) and receives inbound events, verifying the `X-OpenWA-Signature` HMAC.

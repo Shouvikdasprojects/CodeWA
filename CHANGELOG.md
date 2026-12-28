@@ -23,7 +23,7 @@ All notable changes to **CodeWA** will be documented in this file.
 
 ### Added
 
-- Initial **CodeWA** release (based on OpenWA `v0.42.0`, MIT licensed).
+- Initial **CodeWA** release (based on CodeWA `v0.42.0`, MIT licensed).
 - Glassy Cyan → Emerald brand identity (`codewa_logo.png`, `favicon.svg`, `codewa_banner.png`, `codewa.svg`).
 - Render Free Tier native Node.js deployment blueprint (`render.yaml`, no Docker required).
 - Pre-configured low-RAM `baileys` engine default and built-in anti-ban guardrails (`SEND_PACING_ENABLED=true`, `SIMULATE_TYPING=true`) in `.env.minimal` and `render.yaml`.

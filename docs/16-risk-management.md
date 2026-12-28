@@ -376,7 +376,7 @@ WhatsApp/Meta may take legal action against unofficial APIs, or users may misuse
 
 **Mitigation Strategies:**
 
-1. **Published disclaimer**: the [README](../README.md#disclaimer), the project site (https://codewa-website.pages.dev) and the SDK READMEs state that OpenWA is not affiliated with or endorsed by WhatsApp or Meta.
+1. **Published disclaimer**: the [README](../README.md#disclaimer), the project site (https://codewa-website.pages.dev) and the SDK READMEs state that CodeWA is not affiliated with or endorsed by WhatsApp or Meta.
 2. **No support for spam/illegal use cases**
 3. **Built-in anti-abuse measures**
 
@@ -620,7 +620,7 @@ flowchart TB
 
 ## 16.6 Escalation Procedures
 
-Optional template: the project does not run this process. OpenWA has one maintainer and no on-call
+Optional template: the project does not run this process. CodeWA has one maintainer and no on-call
 rotation, paging, chat channel or status page; incidents are handled through GitHub Issues, and security
 reports through GitHub Security Advisories (see [SECURITY.md](../SECURITY.md)).
 
@@ -663,7 +663,7 @@ flowchart TB
 ```yaml
 # Example PagerDuty/Opsgenie configuration
 schedule:
-  name: 'OpenWA On-Call'
+  name: 'CodeWA On-Call'
   rotation:
     - week: 1
       primary: 'developer-a'

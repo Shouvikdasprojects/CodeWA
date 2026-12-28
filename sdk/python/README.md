@@ -1,8 +1,8 @@
 # Shouvikdasprojects-openwa
 
-This document describes SDK 0.21.0. The `quietHours` key of a session's config and `.reason` on API errors require OpenWA 0.41.3 or later. The `Idempotency-Key` header on status posts (`status.send_text`, `status.send_image`, `status.send_video`, `status.send_voice`) and group creation (`groups.create`) requires OpenWA 0.40.0 or later. The optional `relink` argument on `sessions.start` requires OpenWA 0.39.0 or later. The `chat.update` webhook event name requires OpenWA 0.37.0 or later. `messages.send_album` requires OpenWA 0.34.0 or later. The `deniedPermissions` key of the `auth()` response requires OpenWA 0.33.0 or later. The `idempotency_key` parameter on `messages.click_button` requires OpenWA 0.32.0 or later, and `SessionStatsOverview.memoryUsage` is optional starting in OpenWA 0.32.0. The `phone` key of a chat summary requires OpenWA 0.31.0 or later. The `linkPreview` key of a session's config requires OpenWA 0.30.3 or later. `messages.receipts` requires OpenWA 0.28.0 or later. `contacts.lid` requires OpenWA 0.27.1 or later. `groups.set_member_label`, the `match` key of the search query, and the `thumbnailUrl` and `thumbnailBase64` keys of `CustomLinkPreview` require OpenWA 0.27.0 or later. Send idempotency, webhook failure redrive, message-window filters, poll choices, last-message types, and the `event.response` webhook event name require OpenWA 0.25.0 or later. The `message.receipt` and `poll.vote` webhook event names require OpenWA 0.26.0 or later.
+This document describes SDK 0.21.0. The `quietHours` key of a session's config and `.reason` on API errors require CodeWA 0.41.3 or later. The `Idempotency-Key` header on status posts (`status.send_text`, `status.send_image`, `status.send_video`, `status.send_voice`) and group creation (`groups.create`) requires CodeWA 0.40.0 or later. The optional `relink` argument on `sessions.start` requires CodeWA 0.39.0 or later. The `chat.update` webhook event name requires CodeWA 0.37.0 or later. `messages.send_album` requires CodeWA 0.34.0 or later. The `deniedPermissions` key of the `auth()` response requires CodeWA 0.33.0 or later. The `idempotency_key` parameter on `messages.click_button` requires CodeWA 0.32.0 or later, and `SessionStatsOverview.memoryUsage` is optional starting in CodeWA 0.32.0. The `phone` key of a chat summary requires CodeWA 0.31.0 or later. The `linkPreview` key of a session's config requires CodeWA 0.30.3 or later. `messages.receipts` requires CodeWA 0.28.0 or later. `contacts.lid` requires CodeWA 0.27.1 or later. `groups.set_member_label`, the `match` key of the search query, and the `thumbnailUrl` and `thumbnailBase64` keys of `CustomLinkPreview` require CodeWA 0.27.0 or later. Send idempotency, webhook failure redrive, message-window filters, poll choices, last-message types, and the `event.response` webhook event name require CodeWA 0.25.0 or later. The `message.receipt` and `poll.vote` webhook event names require CodeWA 0.26.0 or later.
 
-Official Python SDK for [OpenWA](https://github.com/Shouvikdasprojects/CodeWA), the open-source WhatsApp API Gateway. OpenWA is an independent project, not affiliated with or endorsed by WhatsApp or Meta.
+Official Python SDK for [CodeWA](https://github.com/Shouvikdasprojects/CodeWA), the open-source WhatsApp API Gateway. CodeWA is an independent project, not affiliated with or endorsed by WhatsApp or Meta.
 
 A synchronous client built on [httpx](https://www.python-httpx.org/), with bundled type hints (PEP 561).
 
@@ -33,7 +33,7 @@ client.sessions.start(session["id"])
 # then wait for status "ready". An unlinked session answers the send with 409.
 result = client.messages.send_text(session["id"], {
     "chatId": "628123456789@c.us",
-    "text": "Hello from the OpenWA Python SDK!",
+    "text": "Hello from the CodeWA Python SDK!",
 })
 print(result["messageId"])
 ```
@@ -182,7 +182,7 @@ One-time setup, required **before** the first tag — on pypi.org, open the
 project's publishing settings and add a GitHub trusted publisher:
 
 - Owner: `Shouvikdasprojects`
-- Repository: `OpenWA`
+- Repository: `CodeWA`
 - Workflow name: `python-sdk-release.yml`
 
 There are no repository secrets to add. Until the trusted publisher exists PyPI
@@ -202,7 +202,7 @@ Cutting a release:
 
 ## Send idempotency
 
-The example below requires SDK 0.6.0 or later and OpenWA 0.25.0 or later. SDK 0.5.1 does not expose this per-send key argument.
+The example below requires SDK 0.6.0 or later and CodeWA 0.25.0 or later. SDK 0.5.1 does not expose this per-send key argument.
 
 Supply a unique caller-owned key for one logical send and reuse it when retrying that same call. Keys contain 1-255 visible ASCII characters; unrelated calls must use different keys. The SDK forwards the key without changing its retry policy or generating one automatically.
 

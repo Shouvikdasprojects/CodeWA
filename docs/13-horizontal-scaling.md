@@ -91,7 +91,7 @@
 >
 > **Credential-aware placement and failover on per-pod volumes.** Each StatefulSet replica owns its
 > own `ReadWriteOnce` auth volume (`sessions/`, `baileys/`), so WhatsApp credentials live on the pod
-> where the session was paired. When a linked session reaches `READY`, OpenWA records `pairedNodeId`,
+> where the session was paired. When a linked session reaches `READY`, CodeWA records `pairedNodeId`,
 > `pairedNodeUrl` (normalized), a SHA-256 fingerprint of the active credential set (`pairedCredential`),
 > and that `READY` timestamp (`pairedCredentialAt`, cleared together on logout, terminal unlink, or
 > relink), and at boot a routed node refreshes `pairedNodeUrl` on rows paired to it so a changed
@@ -104,12 +104,12 @@
 > current record) instead of hijacking them into `qr_ready` or reconnecting a superseded device on a
 > peer pod. When `POST /api/sessions/:sessionId/start`
 > or `DELETE /api/sessions/:sessionId` lands on a non-owner while the session is stopped or unowned,
-> OpenWA forwards the request to `pairedNodeUrl` if reachable. When `SESSION_PROXY_SECRET` is set,
+> CodeWA forwards the request to `pairedNodeUrl` if reachable. When `SESSION_PROXY_SECRET` is set,
 > the forwarding node first sends a credential-free `GET /api/health/live` probe carrying a random
 > 64-hex `x-openwa-node-challenge` header and forwards only after the answering node returns
 > `x-openwa-node-proof` (with `Cache-Control: no-store`), an HMAC-SHA256 bound to that challenge
 > and the normalized stored `pairedNodeUrl`. If a reachable server answers without a valid proof
-> (for example an older `0.39.2` node during a rolling upgrade or a node with a different secret), OpenWA
+> (for example an older `0.39.2` node during a rolling upgrade or a node with a different secret), CodeWA
 > logs `paired_node_proof_failed` on the sender and answers `503` without sending the caller's
 > credentials; a connect-stage failure still falls back as below. **Mixed-version asymmetry during
 > rolling upgrades:** while some replicas are still on `0.39.2`, an upgraded node answers `503` to
@@ -130,7 +130,7 @@
 > start fresh QR re-pairing on a replacement pod. When local credentials differ from the recorded
 > `READY` fingerprint on a node with `NODE_URL` set that did not pair the session, `POST /start`
 > refuses with `409 Conflict` (`code: SESSION_CREDENTIALS_SUPERSEDED`). If the paired pod is
-> unreachable (or answers `421`) on `DELETE /api/sessions/:sessionId`, OpenWA deletes locally when
+> unreachable (or answers `421`) on `DELETE /api/sessions/:sessionId`, CodeWA deletes locally when
 > this node holds the current recorded credential set (a shared auth volume), and otherwise answers
 > `503` and deletes nothing so the stored WhatsApp login is not left behind on that pod; if the
 > paired pod is gone for good, start the session with `POST /api/sessions/:sessionId/start?relink=true`
@@ -458,7 +458,7 @@
 >   engine auth (`sessions/`, `baileys/`). Never mount a single ReadWriteMany LocalAuth/Baileys
 >   directory concurrently across replicas without session leases.
 
-This guide explains how to deploy OpenWA in a horizontally scaled environment for high availability and increased capacity using shared PostgreSQL (`DATABASE_TYPE=postgres` + `MAIN_DATABASE_TYPE=postgres`), Redis (`REDIS_ENABLED=true`), and the Helm chart (`replicaCount > 1`).
+This guide explains how to deploy CodeWA in a horizontally scaled environment for high availability and increased capacity using shared PostgreSQL (`DATABASE_TYPE=postgres` + `MAIN_DATABASE_TYPE=postgres`), Redis (`REDIS_ENABLED=true`), and the Helm chart (`replicaCount > 1`).
 
 ## 13.1 Architecture Overview
 
@@ -468,10 +468,10 @@ flowchart TB
         NGINX[Nginx/Traefik]
     end
 
-    subgraph Nodes["OpenWA Nodes"]
-        N1[OpenWA Node 1]
-        N2[OpenWA Node 2]
-        N3[OpenWA Node 3]
+    subgraph Nodes["CodeWA Nodes"]
+        N1[CodeWA Node 1]
+        N2[CodeWA Node 2]
+        N3[CodeWA Node 3]
     end
 
     subgraph Storage["Shared Storage"]
@@ -614,7 +614,7 @@ services:
     networks:
       - openwa-net
 
-  # NOTE (v0.4.0): OpenWA no longer ships a bundled Traefik container.
+  # NOTE (v0.4.0): CodeWA no longer ships a bundled Traefik container.
   # For TLS / public exposure, bring your own reverse proxy (Traefik, nginx,
   # Caddy, a cloud load balancer, etc.) and point it at openwa:2785.
   # See section 13.5 for Traefik / nginx config examples.
@@ -994,7 +994,7 @@ server {
     listen 80;
     server_name openwa.example.com;
 
-    # nginx refuses a request body over 1m by default, below the 25mb OpenWA itself accepts
+    # nginx refuses a request body over 1m by default, below the 25mb CodeWA itself accepts
     # (BODY_SIZE_LIMIT), so base64 media sends would answer 413 before reaching a node.
     client_max_body_size 25m;
 
@@ -1064,7 +1064,7 @@ other instances' datastores host names of their own and no `com.openwa.*` labels
 shipped compose file needs its own project name and container names, and its app must reach its
 datastores under names other than `postgres`, `redis` and `minio`. An instance set up that way whose
 `*_BUILTIN` flags are not `true` leaves the other instance's containers running: its dashboard counts
-a container OpenWA created as its own only beside its own flag, and asks to stop none of them.
+a container CodeWA created as its own only beside its own flag, and asks to stop none of them.
 
 | Metric                            | Threshold  | Action                                                                                                                  |
 | --------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -1089,7 +1089,7 @@ and engine before sizing production capacity:
 
 ### Prometheus Metrics
 
-OpenWA exports Prometheus text exposition at `GET /api/metrics` (`openwa_*` gauges and counters).
+CodeWA exports Prometheus text exposition at `GET /api/metrics` (`openwa_*` gauges and counters).
 The endpoint returns `404` until `METRICS_TOKEN` is set, and then requires that token as a Bearer:
 
 ```yaml
@@ -1118,7 +1118,7 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: 'OpenWA node high memory usage'
+          summary: 'CodeWA node high memory usage'
 
       - alert: NodeDown
         expr: up{job="openwa"} == 0
@@ -1126,7 +1126,7 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: 'OpenWA node is down'
+          summary: 'CodeWA node is down'
 ```
 
 ### Health Check Endpoints

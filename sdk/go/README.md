@@ -1,12 +1,12 @@
-# OpenWA Go SDK
+# CodeWA Go SDK
 
-This document describes SDK 0.21.0. The `quietHours` key of a session's config and `APIError.Reason` require OpenWA 0.41.3 or later. The `Idempotency-Key` header on status posts (`Status.SendText`, `Status.SendImage`, `Status.SendVideo`, `Status.SendVoice`) and group creation (`Groups.Create`) requires OpenWA 0.40.0 or later. The optional `StartSessionOptions.Relink` option on `Sessions.Start` requires OpenWA 0.39.0 or later. The `chat.update` webhook event name requires OpenWA 0.37.0 or later. `Messages.SendAlbum` requires OpenWA 0.34.0 or later. `AuthValidateResponse.DeniedPermissions` from `Auth.Validate` requires OpenWA 0.33.0 or later. Idempotency keys on `Messages.ClickButton` require OpenWA 0.32.0 or later, and `SessionStatsOverview.MemoryUsage` is `*MemoryUsage` (nil when omitted) starting in OpenWA 0.32.0. `ChatSummary.Phone` requires OpenWA 0.31.0 or later. The `linkPreview` key of a session's config requires OpenWA 0.30.3 or later. `Messages.Receipts` requires OpenWA 0.28.0 or later. `Contacts.Lid` requires OpenWA 0.27.1 or later. `Groups.SetMemberLabel`, `SearchQuery.Match`, `CustomLinkPreview.ThumbnailURL` and `CustomLinkPreview.ThumbnailBase64` require OpenWA 0.27.0 or later. Send idempotency, webhook failure redrive, message-window filters, poll choices, last-message types, and the `event.response` webhook event name require OpenWA 0.25.0 or later. The `message.receipt` and `poll.vote` webhook event names require OpenWA 0.26.0 or later.
+This document describes SDK 0.21.0. The `quietHours` key of a session's config and `APIError.Reason` require CodeWA 0.41.3 or later. The `Idempotency-Key` header on status posts (`Status.SendText`, `Status.SendImage`, `Status.SendVideo`, `Status.SendVoice`) and group creation (`Groups.Create`) requires CodeWA 0.40.0 or later. The optional `StartSessionOptions.Relink` option on `Sessions.Start` requires CodeWA 0.39.0 or later. The `chat.update` webhook event name requires CodeWA 0.37.0 or later. `Messages.SendAlbum` requires CodeWA 0.34.0 or later. `AuthValidateResponse.DeniedPermissions` from `Auth.Validate` requires CodeWA 0.33.0 or later. Idempotency keys on `Messages.ClickButton` require CodeWA 0.32.0 or later, and `SessionStatsOverview.MemoryUsage` is `*MemoryUsage` (nil when omitted) starting in CodeWA 0.32.0. `ChatSummary.Phone` requires CodeWA 0.31.0 or later. The `linkPreview` key of a session's config requires CodeWA 0.30.3 or later. `Messages.Receipts` requires CodeWA 0.28.0 or later. `Contacts.Lid` requires CodeWA 0.27.1 or later. `Groups.SetMemberLabel`, `SearchQuery.Match`, `CustomLinkPreview.ThumbnailURL` and `CustomLinkPreview.ThumbnailBase64` require CodeWA 0.27.0 or later. Send idempotency, webhook failure redrive, message-window filters, poll choices, last-message types, and the `event.response` webhook event name require CodeWA 0.25.0 or later. The `message.receipt` and `poll.vote` webhook event names require CodeWA 0.26.0 or later.
 
-Idiomatic Go client for the [OpenWA](https://github.com/Shouvikdasprojects/CodeWA) WhatsApp
+Idiomatic Go client for the [CodeWA](https://github.com/Shouvikdasprojects/CodeWA) WhatsApp
 API Gateway. Stdlib-only (no dependencies), context-first, with typed errors and
 an injectable transport pipeline.
 
-OpenWA is an independent project, not affiliated with or endorsed by WhatsApp or
+CodeWA is an independent project, not affiliated with or endorsed by WhatsApp or
 Meta.
 
 ```bash
@@ -48,7 +48,7 @@ func main() {
 	// then wait for status "ready". An unlinked session answers the send with 409.
 	res, err := client.Messages.SendText(ctx, session.ID, openwa.SendTextRequest{
 		ChatID: "628123456789@c.us",
-		Text:   "Hello from the OpenWA Go SDK!",
+		Text:   "Hello from the CodeWA Go SDK!",
 	})
 	if err != nil {
 		log.Fatal(err)
@@ -324,7 +324,7 @@ Cutting a release:
 
 ## Send idempotency
 
-The example below requires SDK 0.6.0 or later and OpenWA 0.25.0 or later. SDK 0.5.1 does not expose this per-send key argument.
+The example below requires SDK 0.6.0 or later and CodeWA 0.25.0 or later. SDK 0.5.1 does not expose this per-send key argument.
 
 Supply a unique caller-owned key for one logical send and reuse it when retrying that same call. Keys contain 1-255 visible ASCII characters; unrelated calls must use different keys. The SDK never generates a key; with `WithRetry`, the key is what lets a send answered `503` be retried (see [Retries](#retries)). On the nineteen routes below `net/http` may still send a keyed request once more after a dropped keep-alive connection; the gateway deduplicates it, so the call returns the first answer or a `409` `IDEMPOTENCY_KEY_IN_PROGRESS` to retry later with the same key.
 

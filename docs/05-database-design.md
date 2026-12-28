@@ -2,7 +2,7 @@
 
 ## 5.1 Overview
 
-OpenWA uses a database to store:
+CodeWA uses a database to store:
 
 - Session configuration & state
 - Webhook configurations
@@ -12,7 +12,7 @@ OpenWA uses a database to store:
 
 ### Database Support
 
-OpenWA supports two database backends that can be selected at deployment time:
+CodeWA supports two database backends that can be selected at deployment time:
 
 | Database       | Use Case                                    | Sessions | Horizontal Scaling |
 | -------------- | ------------------------------------------- | -------- | ------------------ |
@@ -35,11 +35,11 @@ The PostgreSQL row covers both the data database (`DATABASE_TYPE=postgres`) and 
 
 ### Dual-Database Architecture
 
-OpenWA v0.2+ implements a **dual-database architecture** that separates boot configuration from user data:
+CodeWA v0.2+ implements a **dual-database architecture** that separates boot configuration from user data:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                        OpenWA Application                        │
+│                        CodeWA Application                        │
 ├─────────────────────────────┬───────────────────────────────────┤
 │      Main DB (Pluggable)    │        Data DB (Pluggable)        │
 │ SQLite default / PostgreSQL │   SQLite or PostgreSQL (config)   │
@@ -80,7 +80,7 @@ optional `MAIN_DATABASE_HOST`, `MAIN_DATABASE_PORT`, `MAIN_DATABASE_USERNAME`, `
 `MAIN_DATABASE_NAME`, and `MAIN_DATABASE_SCHEMA` overrides) under its own `migrations_main` ledger so
 multiple replicas share API keys, browser sessions, audit logs, plugin registry state, and plugin KV.
 When switching the data database from PostgreSQL to SQLite through the infrastructure config API while
-`MAIN_DATABASE_TYPE=postgres` has no explicit `MAIN_DATABASE_NAME` override, OpenWA automatically copies
+`MAIN_DATABASE_TYPE=postgres` has no explicit `MAIN_DATABASE_NAME` override, CodeWA automatically copies
 the existing PostgreSQL `DATABASE_NAME` into `MAIN_DATABASE_NAME` before clearing `DATABASE_NAME` so the
 main connection stays pointed at the same PostgreSQL database instead of falling back to `openwa`.
 Existing single-node PostgreSQL deployments (`DATABASE_TYPE=postgres` alone) keep `MAIN_DATABASE_TYPE=sqlite`
@@ -100,9 +100,9 @@ in the container image) before any node boots on the PostgreSQL main to copy `ap
 
 #### SQLite Journal Mode (WAL)
 
-OpenWA opens all file-backed SQLite databases (`main.sqlite`, `openwa.sqlite`, and CLI migration connections) in **WAL** (`Write-Ahead Logging`) mode with `PRAGMA synchronous = NORMAL` and `PRAGMA journal_size_limit = 67108864` by default (a log that grew while a long read such as a data export held it back is cut to 64 MiB once it starts over), tightening the database file to mode `0600` before enabling WAL so the `-wal` and `-shm` sidecars inherit owner-only permissions. During clean shutdown, OpenWA runs `PRAGMA wal_checkpoint(TRUNCATE)` on each initialized SQLite connection so committed WAL frames are flushed back into the main database file. When the filesystem cannot hold WAL, SQLite keeps the journal mode it had, and OpenWA uses `synchronous = FULL`, as under any mode but WAL, and logs a warning naming that mode at boot; the gateway still starts.
+CodeWA opens all file-backed SQLite databases (`main.sqlite`, `openwa.sqlite`, and CLI migration connections) in **WAL** (`Write-Ahead Logging`) mode with `PRAGMA synchronous = NORMAL` and `PRAGMA journal_size_limit = 67108864` by default (a log that grew while a long read such as a data export held it back is cut to 64 MiB once it starts over), tightening the database file to mode `0600` before enabling WAL so the `-wal` and `-shm` sidecars inherit owner-only permissions. During clean shutdown, CodeWA runs `PRAGMA wal_checkpoint(TRUNCATE)` on each initialized SQLite connection so committed WAL frames are flushed back into the main database file. When the filesystem cannot hold WAL, SQLite keeps the journal mode it had, and CodeWA uses `synchronous = FULL`, as under any mode but WAL, and logs a warning naming that mode at boot; the gateway still starts.
 
-For deployments storing SQLite files on network filesystems (such as NFS or SMB) where WAL shared-memory locking is unsupported, set `SQLITE_JOURNAL_MODE=DELETE`. OpenWA explicitly runs `PRAGMA journal_mode = DELETE` and `PRAGMA synchronous = FULL` on open, converting an existing WAL database cleanly back to rollback-journal mode.
+For deployments storing SQLite files on network filesystems (such as NFS or SMB) where WAL shared-memory locking is unsupported, set `SQLITE_JOURNAL_MODE=DELETE`. CodeWA explicitly runs `PRAGMA journal_mode = DELETE` and `PRAGMA synchronous = FULL` on open, converting an existing WAL database cleanly back to rollback-journal mode.
 
 A message that keeps its media inline stores it ahead of most of its columns, and SQLite reads from the disk on the thread that asks, so on a large history read from a slow disk a statement over such rows holds the whole gateway while it reads. With a file-backed data database in WAL mode, the reads that walk those rows (statistics, search, message lists, media downloads, batch status and the chat list after a restart) are made on worker threads that read the same file beside the shared connection, and the rows a receipt, reaction, edit, delete, history sync, retention prune, chat purge, session delete or restore changes are read by a worker thread first, so the main thread finds them cached, as are the webhook delivery rows a delivery, the sweep of stranded deliveries or a redrive reads. A worker thread reads the data committed before its statement; with `SQLITE_JOURNAL_MODE=DELETE`, an in-memory database, a transaction open on the shared connection or a restore holding it, these reads run on the main thread as before, and so do they for a minute after a worker thread could not open the file or ended before it answered.
 
@@ -117,21 +117,21 @@ With `DATABASE_TYPE=postgres` and `POSTGRES_BUILTIN=true`, `main.ts` starts the 
 The container can still be coming up when the `data` connection first dials it, so that connection is configured with `retryAttempts: 10` and `retryDelay: 3000` (`src/app.module.ts`), giving the database roughly 30 seconds to become reachable.
 
 > [!NOTE]
-> If the Docker API is unreachable, the start is skipped with a warning: no container is started, and the `data` connection then fails its retries against whatever `DATABASE_HOST` points at. Start the container by hand (`docker start openwa-postgres`) and restart OpenWA.
+> If the Docker API is unreachable, the start is skipped with a warning: no container is started, and the `data` connection then fails its retries against whatever `DATABASE_HOST` points at. Start the container by hand (`docker start openwa-postgres`) and restart CodeWA.
 
 #### PostgreSQL Schema Selection
 
-When using PostgreSQL, OpenWA can place its tables and migration ledger in a dedicated schema via the `POSTGRES_SCHEMA` environment variable:
+When using PostgreSQL, CodeWA can place its tables and migration ledger in a dedicated schema via the `POSTGRES_SCHEMA` environment variable:
 
 | Setting           | Default  | Description                                                                                                   |
 | ----------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
-| `POSTGRES_SCHEMA` | `public` | PostgreSQL schema for OpenWA tables and TypeORM migration ledger (lower-case letters, digits and underscores) |
+| `POSTGRES_SCHEMA` | `public` | PostgreSQL schema for CodeWA tables and TypeORM migration ledger (lower-case letters, digits and underscores) |
 
 **Use Cases:**
 
 - **Managed PostgreSQL:** Use your cloud provider's project schema (e.g., a schema provisioned by the provider)
-- **Multi-tenant databases:** Isolate OpenWA from other applications sharing the same database
-- **Clean separation:** Keep OpenWA's tables organized separately from other schemas
+- **Multi-tenant databases:** Isolate CodeWA from other applications sharing the same database
+- **Clean separation:** Keep CodeWA's tables organized separately from other schemas
 
 **Configuration:**
 
@@ -165,11 +165,11 @@ POSTGRES_SCHEMA=public   # Default behavior (historical)
 - Invalid values cause fast boot failure rather than migration-time errors
 
 > [!NOTE]
-> TypeORM's `schema` option alone does not set the session `search_path`. OpenWA additionally sets `search_path=<schema>,public` on every pooled connection, by a statement right after it connects, so raw, unqualified migration DDL resolves to the configured schema. The migration ledger and all tables land in the specified schema while keeping `public` accessible for `pg_catalog` and helpers.
+> TypeORM's `schema` option alone does not set the session `search_path`. CodeWA additionally sets `search_path=<schema>,public` on every pooled connection, by a statement right after it connects, so raw, unqualified migration DDL resolves to the configured schema. The migration ledger and all tables land in the specified schema while keeping `public` accessible for `pg_catalog` and helpers.
 
 #### Data Migration API
 
-OpenWA provides endpoints for migrating data between database types:
+CodeWA provides endpoints for migrating data between database types:
 
 | Endpoint                 | Method | Description                          |
 | ------------------------ | ------ | ------------------------------------ |
@@ -199,7 +199,7 @@ curl -X POST 'http://localhost:2785/api/infra/import-data' \
 
 #### Cross-Database Date Portability
 
-To ensure date/time values work across both SQLite and PostgreSQL, OpenWA uses a `DateTransformer` together with `dateColumnType()`. On SQLite the column is `text` and dates are stored as ISO 8601 strings; on PostgreSQL the column is a native `timestamp` and the `Date` passes through to the driver:
+To ensure date/time values work across both SQLite and PostgreSQL, CodeWA uses a `DateTransformer` together with `dateColumnType()`. On SQLite the column is `text` and dates are stored as ISO 8601 strings; on PostgreSQL the column is a native `timestamp` and the `Date` passes through to the driver:
 
 ```typescript
 // src/common/transformers/date.transformer.ts
@@ -228,7 +228,7 @@ connectedAt!: Date | null;
 
 #### Timestamps on PostgreSQL are UTC
 
-Every timestamp column on the PostgreSQL data connection is `timestamp without time zone`, which stores no zone: the value means whatever the writer intended. OpenWA pins that meaning to **UTC**, on the connection rather than on the deployment (`src/database/postgres-utc.ts`):
+Every timestamp column on the PostgreSQL data connection is `timestamp without time zone`, which stores no zone: the value means whatever the writer intended. CodeWA pins that meaning to **UTC**, on the connection rather than on the deployment (`src/database/postgres-utc.ts`):
 
 - a JS `Date` parameter is bound as UTC (`parseInputDatesAsUTC`), so an app-written column such as `sessions.connectedAt` holds UTC wall-clock time whatever zone the host runs in;
 - a naive timestamp is parsed back as UTC, through a parser registered for the scalar `timestamp` OID only (the `timestamp[]` OID keeps the driver's array parser; the schema has no such column);
@@ -654,7 +654,7 @@ CREATE UNIQUE INDEX "UQ_messages_sessionId_waMessageId"
 `echoOf` is set on the row of an API send whose message id the own-send echo's row took first, while what the send stored (the media bytes, a quote, a poll) is not yet merged onto that row: the row is `sent`, with no message id. The send merges it and drops it at once; when that fails, the pending reaper's sweep does so for rows older than a minute, or gives the row the message id when the echo row is gone. With `MESSAGE_REAPER_INTERVAL_MS=0` such a row stays beside the echo row. No API read returns the column (`select: false`); a data export carries it and an import restores it.
 
 > [!NOTE]
-> There is **no** PostgreSQL RANGE partitioning, `create_messages_partition()` function, or `pg_cron` schedule in OpenWA. `messages` is a single plain table on both backends. The `timestamp` column uses a `bigint→number` value transformer so the REST/SDK/MCP contract returns a JS number on both SQLite and PostgreSQL.
+> There is **no** PostgreSQL RANGE partitioning, `create_messages_partition()` function, or `pg_cron` schedule in CodeWA. `messages` is a single plain table on both backends. The `timestamp` column uses a `bigint→number` value transformer so the REST/SDK/MCP contract returns a JS number on both SQLite and PostgreSQL.
 
 > [!NOTE]
 > Message rows carry no separate `media`/`ack`/`from_me`/`is_group` columns. Media and other engine-specific details are stored in the `metadata` JSON column; delivery state is the `status` enum and `direction` distinguishes inbound vs. outbound.
@@ -1083,7 +1083,7 @@ flowchart LR
 
 ## 5.6 Migration Strategy
 
-OpenWA runs **two separate TypeORM connections**, each with its own migrations directory and CLI DataSource:
+CodeWA runs **two separate TypeORM connections**, each with its own migrations directory and CLI DataSource:
 
 | Connection | DataSource            | Migrations dir                  | Owns                                                                                                                                                                                                                                                                                                                                                                                                        |
 | ---------- | --------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1277,7 +1277,7 @@ The 24-hour TTL itself is a fixed constant (`STATUS_TTL_MS`) and is not configur
 ## 5.8 Backup Strategy
 
 > [!NOTE]
-> This section is **operational guidance**, not a built-in feature. OpenWA ships no scheduler, encryption step, S3 uploader or pruning for backups; wire those up externally (cron, your host's backup tooling, etc.). The JSON export/import endpoints in §5.1 are a portability path, not a backup mechanism.
+> This section is **operational guidance**, not a built-in feature. CodeWA ships no scheduler, encryption step, S3 uploader or pruning for backups; wire those up externally (cron, your host's backup tooling, etc.). The JSON export/import endpoints in §5.1 are a portability path, not a backup mechanism.
 > The authoritative full-system backup is [`scripts/backup.sh`](../scripts/backup.sh), documented in the [operational runbook](./11-operational-runbooks.md#runbook-database-backup); it also captures engine auth state, including `BAILEYS_AUTH_DIR` for Baileys.
 
 Build any scheduled or off-site pipeline around the archive `scripts/backup.sh` writes, not around a bare `pg_dump` or a copy of the `.sqlite` files. The data store alone omits `main.sqlite` (API keys and the audit log) and the engine auth state, so a restore from it comes back with no API keys and every session unpaired. The flow, and which steps stay with the operator, is in [10.7 Backup & Recovery](./10-devops-infrastructure.md#107-backup--recovery).

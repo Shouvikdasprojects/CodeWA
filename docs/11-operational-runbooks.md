@@ -2,7 +2,7 @@
 
 ## 11.1 Overview
 
-This document contains Standard Operating Procedures (SOP) for OpenWA operations, including incident response, maintenance procedures, and troubleshooting guides.
+This document contains Standard Operating Procedures (SOP) for CodeWA operations, including incident response, maintenance procedures, and troubleshooting guides.
 
 ### Runbook Structure
 
@@ -803,7 +803,7 @@ docker compose run --rm --no-deps --entrypoint /app/scripts/restore.sh \
 # postgres:16-alpine pulled before August 2025 is one. Pull it again and recreate the container on its
 # kept volume (compose: `docker compose --profile postgres pull postgres` and the `up -d` below;
 # dashboard-created: `docker pull postgres:16-alpine` and `docker rm -f openwa-postgres`, then start
-# OpenWA once so it creates the container again, and stop it), then run these commands again
+# CodeWA once so it creates the container again, and stop it), then run these commands again
 docker compose --profile postgres up -d postgres   # dashboard-created: docker start openwa-postgres
 docker exec openwa-postgres sh -c 'until pg_isready -q -U "$POSTGRES_USER"; do sleep 1; done'
 docker exec openwa-postgres sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres \
@@ -817,7 +817,7 @@ tar -xzOf "$BACKUP_DIR/openwa-backup-<timestamp>.tar.gz" ./database.sql | sed '/
 # An external PostgreSQL server: rename the upgraded database and create an empty one under the
 # DATABASE_NAME the app uses in the same way, then load the dump into it, with a psql that reads
 # \restrict as above (restore.sh refuses an older one on its PATH). DATABASE_URL is not an
-# OpenWA setting: fill in your own URL for that database, such as
+# CodeWA setting: fill in your own URL for that database, such as
 # postgres://<user>@<host>:5432/<database>, with the password in PGPASSWORD. With DATABASE_SSL=true,
 # run psql under PGSSLMODE=verify-full (require when DATABASE_SSL_REJECT_UNAUTHORIZED=false), as the
 # command restore.sh prints does; libpq's default sslmode=prefer accepts any certificate. verify-full
@@ -837,7 +837,7 @@ tar -xzOf "$BACKUP_DIR/openwa-backup-<timestamp>.tar.gz" ./database.sql | sed '/
 # when they live in it, are dropped from the copy with its trigram index (idx_messages_body_trgm), and
 # such a pgcrypto with the copy's id column defaults, so the dump can create them again. A load that
 # stops at "cannot drop extension" means another schema uses them and nothing was changed; its DETAIL
-# lines name what. When that is another OpenWA deployment's idx_messages_body_trgm, drop that index and
+# lines name what. When that is another CodeWA deployment's idx_messages_body_trgm, drop that index and
 # load again: that deployment's contains search then reads its whole messages table until its next
 # start builds the index again, and answers 501 while it builds. Drop anything else named first and
 # recreate it after the load. Into an empty database, an extension it uses (pg_trgm, unaccent) that
@@ -904,7 +904,7 @@ any uncheckpointed `-wal` transactions consistently without blocking concurrent 
 app write waits up to the 30 s busy timeout (blocking the synchronous SQLite driver on the event
 loop). If the `sqlite3` CLI is unavailable on the backup host and a non-empty `-wal` sidecar exists,
 `scripts/backup.sh` refuses to run rather than silently dropping uncheckpointed WAL transactions:
-install `sqlite3` or stop OpenWA cleanly first (clean shutdown runs `PRAGMA wal_checkpoint(TRUNCATE)`).
+install `sqlite3` or stop CodeWA cleanly first (clean shutdown runs `PRAGMA wal_checkpoint(TRUNCATE)`).
 Engine authentication state (`sessions/`, `baileys/`) is copied while the engines write it, so a
 restored session can need re-pairing; for a copy that is consistent by construction, stop the
 sessions first (`POST /api/sessions/:id/stop`), or stop the container and archive the volume. A
@@ -1181,7 +1181,7 @@ docker compose down
 #    on such a psql before anything is renamed; a postgres:16-alpine pulled before August 2025 is one.
 #    Pull it again and recreate the container on its kept volume (compose: `docker compose --profile
 #    postgres pull postgres` and the `up -d` below; dashboard-created: `docker pull postgres:16-alpine`
-#    and `docker rm -f openwa-postgres`, then start OpenWA once so it creates the container again, and
+#    and `docker rm -f openwa-postgres`, then start CodeWA once so it creates the container again, and
 #    stop it), then run these commands again
 docker compose --profile postgres up -d postgres   # dashboard-created: docker start openwa-postgres
 docker exec openwa-postgres sh -c 'until pg_isready -q -U "$POSTGRES_USER"; do sleep 1; done'
@@ -1196,7 +1196,7 @@ tar -xzOf ./backups/openwa-backup-<timestamp>.tar.gz ./database.sql | sed '/^SET
 #    An external PostgreSQL server: rename the current database and create an empty one under the
 #    DATABASE_NAME the app uses in the same way, then load the dump into it, with a psql that reads
 #    \restrict as above (restore.sh refuses an older one on its PATH). DATABASE_URL is not an
-#    OpenWA setting: fill in your own URL for that database, such as
+#    CodeWA setting: fill in your own URL for that database, such as
 #    postgres://<user>@<host>:5432/<database>, with the password in PGPASSWORD. With
 #    DATABASE_SSL=true, run psql under PGSSLMODE=verify-full (require when
 #    DATABASE_SSL_REJECT_UNAUTHORIZED=false), as the command restore.sh prints does; libpq's default
@@ -1217,7 +1217,7 @@ tar -xzOf ./backups/openwa-backup-<timestamp>.tar.gz ./database.sql | sed '/^SET
 #    dropped from the copy with its trigram index (idx_messages_body_trgm), and such a pgcrypto with
 #    the copy's id column defaults, so the dump can create them again. A load that stops at "cannot
 #    drop extension" means another schema uses them and nothing was changed; its DETAIL lines name
-#    what. When that is another OpenWA deployment's idx_messages_body_trgm, drop that index and load
+#    what. When that is another CodeWA deployment's idx_messages_body_trgm, drop that index and load
 #    again: that deployment's contains search then reads its whole messages table until its next
 #    start builds the index again, and answers 501 while it builds. Drop anything else named first
 #    and recreate it after the load. Into an empty database, an extension it uses (pg_trgm, unaccent)
@@ -1360,7 +1360,7 @@ curl -H "X-API-Key: $API_KEY" \
 
 **Steps:**
 
-1. Stop every OpenWA instance so `main.sqlite` and local plugin files are quiescent.
+1. Stop every CodeWA instance so `main.sqlite` and local plugin files are quiescent.
 2. Run the migration helper **before any node boots on the PostgreSQL main** (a node's first boot on the PostgreSQL main imports only its own `plugins/registry.json` and only into an empty table, seeds a new `Default Admin Key`, and writes default plugin rows; `ctx.storage` values move only through the helper):
 
 ```bash
@@ -1429,8 +1429,8 @@ Flags, re-runs, and exit codes:
 
 - `--sqlite <path>` overrides the source SQLite path (defaults to `MAIN_SQLITE_PATH`, then `./data/main.sqlite`). A missing source `main.sqlite` fails before any write and exits `1`.
 - `--data-dir <path>` overrides the root holding `plugins/registry.json` and `plugins/<id>/` (defaults to `PLUGIN_STATE_DIR`, then `./data`). Both current encoded `key-*.json` files and pre-v0.7.9 `<key>.json` files outside package directories are copied (encoded values take precedence); uncopied root JSON files inside a package directory are named in a warning.
-- `--replace-plugin <id>` (repeatable) replaces the listed `plugin_registry` row with the source entry when operator settings differ. With `--replace-plugin`, stop every OpenWA instance first. The helper copies everything else, then replaces the listed rows in one transaction that locks `plugin_registry` and refuses (`exit 1`, nothing replaced) while any other session of the checked database role (`--app-role` if provided, otherwise the helper's own connection role) is connected to the main database. If you run the helper under a different admin role than OpenWA's runtime role, pass `--app-role <role>` so the check catches live app sessions (otherwise the helper warns that connections under other roles are not blocked). Run it against PostgreSQL itself: set `MAIN_DATABASE_HOST` and `MAIN_DATABASE_PORT` for the helper's run to the database server, not to PgBouncer or another pooler. Through a pooler the helper sees the pooler's connections, not your instances, so it can neither confirm that every instance is stopped nor tell you which one is still running.
-- `--app-role <role>` (used with `--replace-plugin`, defaults to the helper's connection role) names the PostgreSQL role used by OpenWA instances so the active-session guard rejects replacement while any session of that role is still connected to the main database.
+- `--replace-plugin <id>` (repeatable) replaces the listed `plugin_registry` row with the source entry when operator settings differ. With `--replace-plugin`, stop every CodeWA instance first. The helper copies everything else, then replaces the listed rows in one transaction that locks `plugin_registry` and refuses (`exit 1`, nothing replaced) while any other session of the checked database role (`--app-role` if provided, otherwise the helper's own connection role) is connected to the main database. If you run the helper under a different admin role than CodeWA's runtime role, pass `--app-role <role>` so the check catches live app sessions (otherwise the helper warns that connections under other roles are not blocked). Run it against PostgreSQL itself: set `MAIN_DATABASE_HOST` and `MAIN_DATABASE_PORT` for the helper's run to the database server, not to PgBouncer or another pooler. Through a pooler the helper sees the pooler's connections, not your instances, so it can neither confirm that every instance is stopped nor tell you which one is still running.
+- `--app-role <role>` (used with `--replace-plugin`, defaults to the helper's connection role) names the PostgreSQL role used by CodeWA instances so the active-session guard rejects replacement while any session of that role is still connected to the main database.
 - A re-run skips rows that already hold the same state (`exit 0`). It exits `2` whenever drift or malformed expiry data is detected so cutover does not proceed silently (run the compiled file as shown, or `npm run`: `node --run` turns every non-zero exit into `1`):
   - **`plugin_registry` differences** (including config keys removed from source, detected in `operatorStateDiff`): differing rows are kept and logged. If the PostgreSQL row holds defaults written by a node that booted early, stop all instances (on Helm, scale to `replicaCount=0`) and re-run with `--replace-plugin <id>` directly against PostgreSQL. If the PostgreSQL copy was intentionally modified after cutover, keep it.
   - **Unexpected target-only `api_keys`** (any active, unexpired target-only key, including a `Default Admin Key` seeded by an early boot): confirm you still hold a working source `ADMIN` key (`POST /api/auth/validate`), then revoke or delete unexpected target-only keys via the API or SQL before re-running.
@@ -1438,7 +1438,7 @@ Flags, re-runs, and exit codes:
   - **`plugin_kv` mismatches or target-only rows**: differing `valueJson` payloads or target-only `(pluginId, storageKey)` rows are kept and logged; inspect whether SQLite or PostgreSQL holds the desired plugin state and delete/update the stale target rows (with instances stopped) before re-running.
 - Keep the exact same `API_KEY_PEPPER` value when switching to PostgreSQL so migrated key hashes continue authenticating.
 
-3. Start OpenWA with `MAIN_DATABASE_TYPE=postgres` (and matching `API_KEY_PEPPER`), then verify an existing API key with `POST /api/auth/validate`. If a node booted on the PostgreSQL main before the helper ran, it seeded a `Default Admin Key` and replaced that node's `data/.api-key`; the helper names that key. Revoke it only after you have checked that you hold the raw value of another ADMIN key.
+3. Start CodeWA with `MAIN_DATABASE_TYPE=postgres` (and matching `API_KEY_PEPPER`), then verify an existing API key with `POST /api/auth/validate`. If a node booted on the PostgreSQL main before the helper ran, it seeded a `Default Admin Key` and replaced that node's `data/.api-key`; the helper names that key. Revoke it only after you have checked that you hold the raw value of another ADMIN key.
 
 ---
 
@@ -1536,9 +1536,9 @@ find /backups -name "*.tar.gz" -mtime +30 -delete
 #    Under production Compose, data lives in the openwa_openwa-data volume, not ./data in checkout.
 
 # E. SQLite space reclamation (no automatic VACUUM):
-#    OpenWA does NOT run automatic SQLite VACUUM after MESSAGE_RETENTION_DAYS pruning or chat/session
+#    CodeWA does NOT run automatic SQLite VACUUM after MESSAGE_RETENTION_DAYS pruning or chat/session
 #    deletion; freed pages stay inside openwa.sqlite/main.sqlite for reuse. To shrink the file on
-#    disk, stop OpenWA completely and run VACUUM offline (requires free disk space >= DB file size):
+#    disk, stop CodeWA completely and run VACUUM offline (requires free disk space >= DB file size):
 #    docker compose stop openwa-api
 #    sqlite3 /path/to/data/openwa.sqlite "VACUUM;"
 #    docker compose start openwa-api

@@ -1,8 +1,8 @@
 # Shouvikdasprojects/CodeWA
 
-This document describes SDK 0.21.0. The `quietHours` key of a session's config and `getReason()` on API exceptions require OpenWA 0.41.3 or later. The `Idempotency-Key` header on status posts (`status->sendText`, `status->sendImage`, `status->sendVideo`, `status->sendVoice`) and group creation (`groups->create`) requires OpenWA 0.40.0 or later. The optional `$relink` parameter on `sessions->start` requires OpenWA 0.39.0 or later. The `chat.update` webhook event name requires OpenWA 0.37.0 or later. `messages->sendAlbum` requires OpenWA 0.34.0 or later. The `deniedPermissions` key of the `auth()` response requires OpenWA 0.33.0 or later. The `$idempotencyKey` parameter on `messages->clickButton` requires OpenWA 0.32.0 or later, and `memoryUsage` in the `sessions->stats()` response is omitted for non-admin or session-scoped keys starting in OpenWA 0.32.0. The `phone` key of a chat summary requires OpenWA 0.31.0 or later. The `linkPreview` key of a session's config requires OpenWA 0.30.3 or later. `messages->receipts` requires OpenWA 0.28.0 or later. `contacts->lid` requires OpenWA 0.27.1 or later. `groups->setMemberLabel` and the `match` search key require OpenWA 0.27.0 or later. Send idempotency, webhook failure redrive, message-window filters, poll choices, last-message types, and the `event.response` webhook event name require OpenWA 0.25.0 or later. The `message.receipt` and `poll.vote` webhook event names require OpenWA 0.26.0 or later.
+This document describes SDK 0.21.0. The `quietHours` key of a session's config and `getReason()` on API exceptions require CodeWA 0.41.3 or later. The `Idempotency-Key` header on status posts (`status->sendText`, `status->sendImage`, `status->sendVideo`, `status->sendVoice`) and group creation (`groups->create`) requires CodeWA 0.40.0 or later. The optional `$relink` parameter on `sessions->start` requires CodeWA 0.39.0 or later. The `chat.update` webhook event name requires CodeWA 0.37.0 or later. `messages->sendAlbum` requires CodeWA 0.34.0 or later. The `deniedPermissions` key of the `auth()` response requires CodeWA 0.33.0 or later. The `$idempotencyKey` parameter on `messages->clickButton` requires CodeWA 0.32.0 or later, and `memoryUsage` in the `sessions->stats()` response is omitted for non-admin or session-scoped keys starting in CodeWA 0.32.0. The `phone` key of a chat summary requires CodeWA 0.31.0 or later. The `linkPreview` key of a session's config requires CodeWA 0.30.3 or later. `messages->receipts` requires CodeWA 0.28.0 or later. `contacts->lid` requires CodeWA 0.27.1 or later. `groups->setMemberLabel` and the `match` search key require CodeWA 0.27.0 or later. Send idempotency, webhook failure redrive, message-window filters, poll choices, last-message types, and the `event.response` webhook event name require CodeWA 0.25.0 or later. The `message.receipt` and `poll.vote` webhook event names require CodeWA 0.26.0 or later.
 
-Official PHP SDK for [OpenWA](https://github.com/Shouvikdasprojects/CodeWA), the open-source WhatsApp API Gateway. OpenWA is an independent project, not affiliated with or endorsed by WhatsApp or Meta.
+Official PHP SDK for [CodeWA](https://github.com/Shouvikdasprojects/CodeWA), the open-source WhatsApp API Gateway. CodeWA is an independent project, not affiliated with or endorsed by WhatsApp or Meta.
 
 A synchronous client built on [Guzzle](https://docs.guzzlephp.org/), PSR-4 autoloaded.
 
@@ -12,7 +12,7 @@ A synchronous client built on [Guzzle](https://docs.guzzlephp.org/), PSR-4 autol
 composer require Shouvikdasprojects/CodeWA
 ```
 
-Requires PHP 8.1+ and Guzzle 7.9+ or 8.x. The namespace is `OpenWA\`.
+Requires PHP 8.1+ and Guzzle 7.9+ or 8.x. The namespace is `CodeWA\`.
 
 ## Usage
 
@@ -20,7 +20,7 @@ Requires PHP 8.1+ and Guzzle 7.9+ or 8.x. The namespace is `OpenWA\`.
 <?php
 require 'vendor/autoload.php';
 
-use OpenWA\Client;
+use CodeWA\Client;
 
 $client = new Client([
     'baseUrl' => 'https://your-gateway.example.com',
@@ -36,7 +36,7 @@ $client->sessions->start($session['id']);
 // then wait for status 'ready'. An unlinked session answers the send with 409.
 $result = $client->messages->sendText($session['id'], [
     'chatId' => '628123456789@c.us',
-    'text'   => 'Hello from the OpenWA PHP SDK!',
+    'text'   => 'Hello from the CodeWA PHP SDK!',
 ]);
 echo $result['messageId'];
 ```
@@ -63,7 +63,7 @@ The optional `defaultHeaders` map accepts strings, scalar values, null, and non-
 
 ## Errors
 
-A non-2xx response throws a typed `OpenWA\Exceptions\OpenWAApiException` subclass —
+A non-2xx response throws a typed `CodeWA\Exceptions\OpenWAApiException` subclass —
 `OpenWAAuthException` (401), `OpenWAForbiddenException` (403), `OpenWANotFoundException` (404),
 `OpenWAConflictException` (409), `OpenWARateLimitException` (429), `OpenWANotImplementedException`
 (501), `OpenWAServiceUnavailableException` (503) — each exposing `getStatus()` and the parsed
@@ -121,7 +121,7 @@ compressed body the application asked for with its own `Accept-Encoding` default
 When a transport error's text or request holds a URL credential or query, the SDK raises a redacted copy instead, of the same class where it can (in Go, for PHP's `ConnectException` subclasses, for a Python class that cannot be built from a message, and for a JavaScript class with getters or setters, of a base type); the cause chain is kept unless it holds such a URL too. The request attached to an SDK transport exception never keeps `X-API-Key` or configured default headers, and exceptions thrown or rethrown by the SDK drop call arguments from their stack trace frames.
 
 ```php
-use OpenWA\Exceptions\OpenWANotFoundException;
+use CodeWA\Exceptions\OpenWANotFoundException;
 
 try {
     $client->sessions->get('00000000-0000-0000-0000-000000000000');
@@ -138,7 +138,7 @@ JSON only after the check passes: a re-encoded body can differ byte for byte and
 The helper returns `false` for a missing, malformed or non-matching signature.
 
 ```php
-use OpenWA\WebhookSignature;
+use CodeWA\WebhookSignature;
 
 $raw = file_get_contents('php://input');
 if (!WebhookSignature::verify($raw, $_SERVER['HTTP_X_OPENWA_SIGNATURE'] ?? null, $secret)) {
@@ -227,7 +227,7 @@ MIT
 
 ## Send idempotency
 
-The example below requires SDK 0.6.0 or later and OpenWA 0.25.0 or later. SDK 0.5.1 does not expose this per-send key argument.
+The example below requires SDK 0.6.0 or later and CodeWA 0.25.0 or later. SDK 0.5.1 does not expose this per-send key argument.
 
 Supply a unique caller-owned key for one logical send and reuse it when retrying that same call. Keys contain 1-255 visible ASCII characters; unrelated calls must use different keys. The SDK forwards the key without changing its retry policy or generating one automatically.
 

@@ -1,9 +1,9 @@
-# OpenWA SDKs
+# CodeWA SDKs
 
-This document describes SDK 0.21.0. The `quietHours` key of a session's config and the `reason` of an API error (`Reason` in Go, `getReason()` in PHP) require OpenWA 0.41.3 or later. The `Idempotency-Key` header on status posts and group creation requires OpenWA 0.40.0 or later. The optional `relink` parameter on `sessions.start` (`Sessions.Start` in Go) requires OpenWA 0.39.0 or later. The `chat.update` webhook event name requires OpenWA 0.37.0 or later. `messages.sendAlbum` (`send_album` in Python, `Messages.SendAlbum` in Go) requires OpenWA 0.34.0 or later. The `deniedPermissions` field of the `auth()` response (`DeniedPermissions` from `Auth.Validate` in Go) requires OpenWA 0.33.0 or later. The idempotency key on `messages.clickButton` (`click_button` in Python, `Messages.ClickButton` in Go) requires OpenWA 0.32.0 or later, and `SessionStatsOverview.memoryUsage` (`MemoryUsage` in Go) is optional and omitted for non-admin or session-scoped keys starting in OpenWA 0.32.0. The `phone` field of a chat summary requires OpenWA 0.31.0 or later. The `linkPreview` key of a session's config requires OpenWA 0.30.3 or later. `messages.receipts` (`Messages.Receipts` in Go) requires OpenWA 0.28.0 or later. `contacts.lid` (`Contacts.Lid` in Go) requires OpenWA 0.27.1 or later. `setMemberLabel` (`set_member_label` in Python, `SetMemberLabel` in Go), the search `match` option, and the `thumbnailUrl` and `thumbnailBase64` fields of `customLinkPreview` require OpenWA 0.27.0 or later. Send idempotency, webhook failure redrive, message-window filters, poll choices, last-message types, and the `event.response` webhook event name require OpenWA 0.25.0 or later. The `message.receipt` and `poll.vote` webhook event names require OpenWA 0.26.0 or later.
+This document describes SDK 0.21.0. The `quietHours` key of a session's config and the `reason` of an API error (`Reason` in Go, `getReason()` in PHP) require CodeWA 0.41.3 or later. The `Idempotency-Key` header on status posts and group creation requires CodeWA 0.40.0 or later. The optional `relink` parameter on `sessions.start` (`Sessions.Start` in Go) requires CodeWA 0.39.0 or later. The `chat.update` webhook event name requires CodeWA 0.37.0 or later. `messages.sendAlbum` (`send_album` in Python, `Messages.SendAlbum` in Go) requires CodeWA 0.34.0 or later. The `deniedPermissions` field of the `auth()` response (`DeniedPermissions` from `Auth.Validate` in Go) requires CodeWA 0.33.0 or later. The idempotency key on `messages.clickButton` (`click_button` in Python, `Messages.ClickButton` in Go) requires CodeWA 0.32.0 or later, and `SessionStatsOverview.memoryUsage` (`MemoryUsage` in Go) is optional and omitted for non-admin or session-scoped keys starting in CodeWA 0.32.0. The `phone` field of a chat summary requires CodeWA 0.31.0 or later. The `linkPreview` key of a session's config requires CodeWA 0.30.3 or later. `messages.receipts` (`Messages.Receipts` in Go) requires CodeWA 0.28.0 or later. `contacts.lid` (`Contacts.Lid` in Go) requires CodeWA 0.27.1 or later. `setMemberLabel` (`set_member_label` in Python, `SetMemberLabel` in Go), the search `match` option, and the `thumbnailUrl` and `thumbnailBase64` fields of `customLinkPreview` require CodeWA 0.27.0 or later. Send idempotency, webhook failure redrive, message-window filters, poll choices, last-message types, and the `event.response` webhook event name require CodeWA 0.25.0 or later. The `message.receipt` and `poll.vote` webhook event names require CodeWA 0.26.0 or later.
 
-Official client libraries for [OpenWA](https://github.com/Shouvikdasprojects/CodeWA), the
-open-source WhatsApp API Gateway. OpenWA is an independent project, not
+Official client libraries for [CodeWA](https://github.com/Shouvikdasprojects/CodeWA), the
+open-source WhatsApp API Gateway. CodeWA is an independent project, not
 affiliated with or endorsed by WhatsApp or Meta.
 
 All five SDKs expose **hand-written resource methods** against the exact API surface
@@ -93,7 +93,7 @@ await client.sessions.start(session.id);
 // then wait for status 'ready'. An unlinked session answers the send with 409.
 const result = await client.messages.sendText(session.id, {
   chatId: '628123456789@c.us',
-  text: 'Hello from the OpenWA SDK!',
+  text: 'Hello from the CodeWA SDK!',
 });
 console.log(result.messageId);
 ```
@@ -134,7 +134,7 @@ client.sessions.start(session["id"])
 # then wait for status "ready". An unlinked session answers the send with 409.
 result = client.messages.send_text(session["id"], {
     "chatId": "628123456789@c.us",
-    "text": "Hello from the OpenWA Python SDK!",
+    "text": "Hello from the CodeWA Python SDK!",
 })
 print(result["messageId"])
 ```
@@ -150,7 +150,7 @@ composer require Shouvikdasprojects/CodeWA
 
 ```php
 <?php
-use OpenWA\Client;
+use CodeWA\Client;
 
 $client = new Client([
     'baseUrl' => 'http://localhost:2785',
@@ -163,7 +163,7 @@ $client->sessions->start($session['id']);
 // then wait for status 'ready'. An unlinked session answers the send with 409.
 $result = $client->messages->sendText($session['id'], [
     'chatId' => '628123456789@c.us',
-    'text'   => 'Hello from the OpenWA PHP SDK!',
+    'text'   => 'Hello from the CodeWA PHP SDK!',
 ]);
 echo $result['messageId'];
 ```
@@ -197,7 +197,7 @@ client.sessions.start(session.id());
 MessageResponse result = client.messages.sendText(session.id(),
     SendTextRequest.builder()
         .chatId("628123456789@c.us")
-        .text("Hello from the OpenWA Java SDK!")
+        .text("Hello from the CodeWA Java SDK!")
         .build());
 System.out.println(result.messageId());
 ```
@@ -239,7 +239,7 @@ if _, err := client.Sessions.Start(ctx, session.ID); err != nil {
 // then wait for status "ready". An unlinked session answers the send with 409.
 res, err := client.Messages.SendText(ctx, session.ID, openwa.SendTextRequest{
     ChatID: "628123456789@c.us",
-    Text:   "Hello from the OpenWA Go SDK!",
+    Text:   "Hello from the CodeWA Go SDK!",
 })
 if err != nil {
     log.Fatal(err)
